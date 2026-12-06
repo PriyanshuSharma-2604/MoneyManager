@@ -1,0 +1,15 @@
+# Personal financial data: never commit real backups or exports
+*.csv
+*.json
+*backup*
+
+# Secrets
+.env*
+*.pem
+*.key
+
+# OS and editor files
+.DS_Store
+.vscode/
+.idea/
+.claude/

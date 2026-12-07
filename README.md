@@ -3,6 +3,19 @@
 Track income, spending and monthly budgets on your phone. It installs from the
 browser, works offline, and needs no account.
 
+## Make it yours
+
+- **Safe to spend:** enter your usual income and how much you want to save. The
+  app takes off your savings and regular bills first, then shows what's left and
+  how much that is per day. It doesn't move any money.
+- **Regular bills:** add rent, subscriptions or yearly costs once. Yearly costs
+  are spread over the months before they're due. Bills due soon appear on the
+  home screen when you open the app; it doesn't send notifications.
+- **Your month:** start it on the day you're paid.
+- **Your categories:** choose your own spending categories and income types.
+
+Every part is optional, and you can change it later in Settings or Budgets.
+
 ## Privacy
 
 - Your entries are stored only in your browser, on your device. The app does

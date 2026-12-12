@@ -11,10 +11,15 @@ browser, works offline, and needs no account.
 - **Regular bills:** add rent, subscriptions or yearly costs once. Yearly costs
   are spread over the months before they're due. Bills due soon appear on the
   home screen when you open the app; it doesn't send notifications.
+- **Savings goals:** set an amount and a date to see how much to put aside each
+  month, and whether your savings target covers it. Spending from a goal doesn't
+  reduce what's safe to spend.
+- **Month review:** when a month ends, see what you saved, what changed and one
+  thing to try, then put the savings toward your goals.
 - **Your month:** start it on the day you're paid.
 - **Your categories:** choose your own spending categories and income types.
 
-Every part is optional, and you can change it later in Settings or Budgets.
+Every part is optional, and you can change it later in Settings or Plan.
 
 ## Privacy
 

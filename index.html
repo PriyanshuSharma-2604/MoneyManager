@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://ibgfjmqgturbvbmtfudo.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1a0f1f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -206,6 +206,7 @@ textarea{width:100%;min-height:140px;background:var(--well);color:var(--ink);bor
   </div>
   <div class="set" data-v="settings">
     <div class="hd" style="margin:0"><h2>Settings and data</h2></div>
+    <div id="acct" hidden><label>Sync between devices</label><p id="acctTxt" style="margin:0 0 10px" aria-live="polite"></p><div class="btns"><button class="btn pri" id="signIn">Sign in or create account</button><button class="btn" id="syncNow">Sync now</button><button class="btn" id="signOut">Sign out</button></div></div>
     <div><label>Your plan</label><p id="planTxt" style="margin:0 0 10px"></p><div class="btns"><button class="btn" id="planEdit">Income and savings</button><button class="btn" id="catEdit">Categories</button></div></div>
     <div><label for="cur">Currency</label><select id="cur"></select></div>
     <div><label>Backup</label><div class="btns"><button class="btn pri" id="backup">Save a backup</button><button class="btn" id="importBtn">Restore or import</button><input type="file" id="importFile" accept=".json,.csv,.txt,application/json,text/csv,text/plain" hidden></div></div>
@@ -312,6 +313,27 @@ label{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}
   <div class="acts"><span><button type="button" class="btn" id="vClose">Close</button><button class="btn pri" type="submit">Add</button></span></div>
 </form></dialog>
 
+<dialog id="aDlg" aria-labelledby="aT"><form id="aForm" novalidate>
+  <h2 id="aT">Your account</h2>
+  <div class="seg" role="group" aria-label="Account"><button type="button" id="aIn">Sign in</button><button type="button" id="aNew">Create account</button></div>
+  <div><label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="200"></div>
+  <div><label for="aPw">Password</label><input id="aPw" type="password" autocomplete="current-password" maxlength="200"></div>
+  <div id="aPw2Box"><label for="aPw2">Password again</label><input id="aPw2" type="password" autocomplete="new-password" maxlength="200"></div>
+  <p class="hint" style="margin:0">Your password also locks your records before they leave this device, so the server can’t read them. It can’t be reset: if you forget it, nobody can open your synced records. Keep saving backups.</p>
+  <p class="ovr" id="aErr" role="alert" hidden></p>
+  <div class="acts"><span><button type="button" class="btn" id="aCancel">Cancel</button><button class="btn pri" type="submit" id="aGo"></button></span></div>
+</form></dialog>
+
+<dialog id="oDlg" aria-labelledby="oT"><form id="oForm" novalidate>
+  <h2 id="oT">Sign out</h2>
+  <p style="margin:0">Your records stay in your account. Keep a copy on this device too?</p>
+  <button type="button" class="btn" id="oKeep">Sign out, keep records here</button>
+  <button type="button" class="btn" id="oWipe">Sign out and remove them from this device</button>
+  <button type="button" class="btn warn" id="oDel">Delete my records from the server</button>
+  <p class="hint" style="margin:0">Deleting from the server keeps the copy on this device. Sign out on your other devices first, or they’ll upload their copy again.</p>
+  <div class="acts"><span><button type="button" class="btn" id="oCancel">Cancel</button></span></div>
+</form></dialog>
+
 <dialog id="rDlg" aria-labelledby="rT"><form id="rForm" novalidate>
   <h2 id="rT">Month review</h2>
   <div><div class="soft" id="rWhen"></div><div class="gfig num" id="rFig"></div><p class="hint" id="rSub"></p><p class="hint neg" id="rWarn" hidden></p></div>
@@ -330,7 +352,7 @@ label{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}
 .pick button[aria-pressed=true]{background:var(--ink);color:#1a0f1f;border-color:var(--ink);font-weight:600}
 .addc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
 dialog form{grid-template-columns:minmax(0,1fr)}
-:is(#sDlg,#billDlg,#gDlg,#vDlg,#rDlg) form{max-height:calc(100dvh - 48px);overflow:auto}
+:is(#sDlg,#billDlg,#gDlg,#vDlg,#rDlg,#aDlg,#oDlg) form{max-height:calc(100dvh - 48px);overflow:auto}
 </style>
 
 <style>
@@ -376,7 +398,8 @@ dialog form{grid-template-columns:minmax(0,1fr)}
   .mnav h1.long{font-size:17px;white-space:nowrap}
   @media(max-width:350px){.mnav h1.long{font-size:15px}}
   #planNote{flex-wrap:wrap}
-  :is(#sDlg,#billDlg,#gDlg,#vDlg,#rDlg) form{max-height:none}
+  :is(#sDlg,#billDlg,#gDlg,#vDlg,#rDlg,#aDlg,#oDlg) form{max-height:none}
+  #oDlg .acts span .btn{justify-self:start}
   #lDel,#gDel{justify-self:start}
   #lDate,#gBy{-webkit-appearance:none;appearance:none}
   #overBox,#overBox+.ph{margin-top:26px}
@@ -475,7 +498,7 @@ function sample(){let s=11;const r=()=>(s=s*16807%2147483647)/2147483647,pick=a=
   }
   return out}
 
-let state={cur:'INR',cats:DEF.map(c=>({...c})),txns:sample(),sample:true,start:1,incs:INC.slice(),plans:[{from:som(-5)+'-01',inc:85000,save:15000,pct:false}],bills:SBILLS,goals:SGOALS,rev:'',asked:false};
+let state={cur:'INR',cats:DEF.map(c=>({...c})),txns:sample(),sample:true,start:1,incs:INC.slice(),plans:[{from:som(-5)+'-01',inc:85000,save:15000,pct:false}],bills:SBILLS,goals:SGOALS,rev:'',asked:false,del:{},su:0};
 curYM=ymOf(todayStr);
 let view=curYM,q='',filt='all',warnMsg='';
 
@@ -491,8 +514,8 @@ const money=v=>Math.max(0,Math.round((+v||0)*100)/100)||0;
 const okStart=v=>Number.isInteger(v)&&v>=1&&v<=28?v:null;
 const okIncs=a=>Array.isArray(a)?[...new Set(a.filter(k=>typeof k==='string'&&k.trim()).map(k=>k.slice(0,30)))]:[];
 const okPlans=a=>Array.isArray(a)?a.filter(p=>p&&isDay(p.from)).map(p=>({from:p.from,inc:money(p.inc),save:money(p.save),pct:p.pct===true})).sort((x,y)=>x.from.localeCompare(y.from)):[];
-const okBills=a=>Array.isArray(a)?a.filter(b=>b&&isDay(b.d)&&typeof b.n==='string'&&typeof b.c==='string'&&money(b.a)>0).map(b=>({id:String(b.id||nid()).slice(0,40),n:b.n.slice(0,30),c:b.c.slice(0,30),a:money(b.a),ev:[1,3,6,12].includes(b.ev)?b.ev:1,d:b.d,s:isDay(b.s)?b.s:todayStr,sk:Array.isArray(b.sk)?b.sk.filter(isDay):[]})):[];
-const okGoals=a=>Array.isArray(a)?a.filter(g=>g&&typeof g.n==='string'&&money(g.a)>0).map(g=>({id:String(g.id||nid()).slice(0,40),n:g.n.slice(0,30),a:money(g.a),have:money(g.have),by:isDay(g.by)?g.by:'',adds:Array.isArray(g.adds)?g.adds.filter(x=>x&&isDay(x.d)&&money(x.a)>0).map(x=>({id:String(x.id||nid()).slice(0,40),d:x.d,a:money(x.a),o:x.o===true})):[]})):[];
+const okBills=a=>Array.isArray(a)?a.filter(b=>b&&isDay(b.d)&&typeof b.n==='string'&&typeof b.c==='string'&&money(b.a)>0).map(b=>({id:String(b.id||nid()).slice(0,40),u:+b.u||0,n:b.n.slice(0,30),c:b.c.slice(0,30),a:money(b.a),ev:[1,3,6,12].includes(b.ev)?b.ev:1,d:b.d,s:isDay(b.s)?b.s:todayStr,sk:Array.isArray(b.sk)?b.sk.filter(isDay):[]})):[];
+const okGoals=a=>Array.isArray(a)?a.filter(g=>g&&typeof g.n==='string'&&money(g.a)>0).map(g=>({id:String(g.id||nid()).slice(0,40),u:+g.u||0,n:g.n.slice(0,30),a:money(g.a),have:money(g.have),by:isDay(g.by)?g.by:'',adds:Array.isArray(g.adds)?g.adds.filter(x=>x&&isDay(x.d)&&money(x.a)>0).map(x=>({id:String(x.id||nid()).slice(0,40),d:x.d,a:money(x.a),o:x.o===true})):[]})):[];
 const link=t=>t.g?{g:String(t.g).slice(0,40)}:t.b&&isDay(t.bd)?{b:String(t.b).slice(0,40),bd:t.bd}:{};
 
 const isTx=t=>t&&typeof t==='object'&&typeof t.d==='string'&&/^\d{4}-\d\d-\d\d$/.test(t.d)&&typeof t.a==='number'&&isFinite(t.a)&&typeof t.c==='string'&&(t.t==='e'||t.t==='i');
@@ -586,7 +609,7 @@ function render(){
   const pv=addMonths(curYM,-1),pe=dayAt(pv,daysIn(pv));$('#revNote').hidden=state.sample||state.rev>=pe||!stats(pv).tx.length;$('#revNoteT').textContent=`Your ${mLabel(pv)} review is ready`;
   $('#sampleNote').hidden=!state.sample;$('#planNote').hidden=state.sample||state.asked||!!planFor(curYM);$('#notes').hidden=quiet();
   const w=$('#warn');w.hidden=!warnMsg;w.textContent=warnMsg;
-  showLastBk();showInstall();
+  showLastBk();showInstall();showAcct();
   $('#cur').value=state.cur;
 }
 
@@ -685,12 +708,25 @@ const chartRO=new ResizeObserver(()=>draw());chartRO.observe($('#fig'));
 /* ---------- saving (on this device) ---------- */
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({...state,lastBackup:lastBackup||null}));if(warnMsg.startsWith('Couldn'))warnMsg=''}catch(e){warnMsg='Couldn’t save on this device. Storage may be full or blocked in private browsing.'}}
 function persist(){saveLocal()}
-function commit(){render();persist()}
+
+/* ---------- what changed, for syncing ----------
+   Each entry, bill and goal carries u, the time it last changed on any device. A deleted
+   one leaves its id and the time in state.del, so other devices drop it too. The other
+   settings change together, timed by state.su. */
+const okDel=o=>{const out={};if(o&&typeof o==='object')for(const k of Object.keys(o).sort())if(typeof o[k]==='number'&&isFinite(o[k]))out[k.slice(0,40)]=o[k];return out};
+const sig=o=>{const{u,...x}=o;return JSON.stringify(x)},sigS=()=>JSON.stringify([state.cur,state.start,state.cats,state.incs,state.plans]);
+const snap=()=>({t:new Map(state.txns.map(t=>[t.id,sig(t)])),b:new Map(state.bills.map(b=>[b.id,sig(b)])),g:new Map(state.goals.map(g=>[g.id,sig(g)])),a:new Set(state.goals.flatMap(g=>g.adds.map(x=>x.id))),s:sigS()});
+let known=null;
+function markChanges(){known=known||{t:new Map,b:new Map,g:new Map,a:new Set,s:''};const now=Date.now(),a=new Set();
+  for(const [list,k] of [[state.txns,'t'],[state.bills,'b'],[state.goals,'g']]){const ids=new Set();for(const x of list){ids.add(x.id);if(known[k].get(x.id)!==sig(x))x.u=now}for(const id of known[k].keys())if(!ids.has(id))state.del[id]=now}
+  for(const g of state.goals)for(const x of g.adds)a.add(x.id);for(const id of known.a)if(!a.has(id))state.del[id]=now;
+  if(sigS()!==known.s)state.su=now;known=snap()}
+function commit(){markChanges();render();persist();queueSync()}
 // Leave the example behind, keeping anything the person added or edited themselves.
-function dropSample(){if(!state.sample)return;state.sample=false;state.txns=state.txns.filter(t=>!t.x).map(t=>{const{b,bd,g,...o}=t;return SBILLS.some(s=>s.id===b)||SGOALS.some(s=>s.id===g)?o:t});state.goals=state.goals.filter(g=>!SGOALS.some(s=>s.id===g.id));state.bills=state.bills.filter(b=>!SBILLS.some(s=>s.id===b.id));state.plans=[]}
+function dropSample(){if(!state.sample)return;state.sample=false;state.txns=state.txns.filter(t=>!t.x).map(t=>{const{b,bd,g,...o}=t;return SBILLS.some(s=>s.id===b)||SGOALS.some(s=>s.id===g)?o:t});state.goals=state.goals.filter(g=>!SGOALS.some(s=>s.id===g.id));known=null;state.bills=state.bills.filter(b=>!SBILLS.some(s=>s.id===b.id));state.plans=[]}
 let lastBackup=null;
 function loadLocal(){let saved=null;try{saved=JSON.parse(localStorage.getItem(LK)||'null')}catch(e){}
-  if(saved&&Array.isArray(saved.txns)){state={cur:CURS[saved.cur]?saved.cur:'INR',cats:Array.isArray(saved.cats)?saved.cats.filter(c=>c&&typeof c.k==='string').map(c=>({k:c.k.slice(0,30),b:Math.max(0,+c.b||0)})):DEF.map(c=>({...c})),txns:saved.txns.filter(isTx),sample:saved.sample===true,start:okStart(saved.start)||1,incs:Array.isArray(saved.incs)?okIncs(saved.incs):INC.slice(),plans:okPlans(saved.plans),bills:okBills(saved.bills),goals:okGoals(saved.goals),rev:isDay(saved.rev)?saved.rev:'',asked:saved.asked===true};curYM=view=ymOf(todayStr);lastBackup=saved.lastBackup||null}}
+  if(saved&&Array.isArray(saved.txns)){state={cur:CURS[saved.cur]?saved.cur:'INR',cats:Array.isArray(saved.cats)?saved.cats.filter(c=>c&&typeof c.k==='string').map(c=>({k:c.k.slice(0,30),b:Math.max(0,+c.b||0)})):DEF.map(c=>({...c})),txns:saved.txns.filter(isTx),sample:saved.sample===true,start:okStart(saved.start)||1,incs:Array.isArray(saved.incs)?okIncs(saved.incs):INC.slice(),plans:okPlans(saved.plans),bills:okBills(saved.bills),goals:okGoals(saved.goals),rev:isDay(saved.rev)?saved.rev:'',del:okDel(saved.del),su:+saved.su||0,asked:saved.asked===true};curYM=view=ymOf(todayStr);lastBackup=saved.lastBackup||null}}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
 /* ---------- backup and import ---------- */
@@ -843,6 +879,103 @@ $('#vForm').addEventListener('submit',e=>{e.preventDefault();const g=goalNow,a=m
 $('#vHist').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const g=goalNow,x=g.adds.find(a=>a.id===b.dataset.rm);g.adds=g.adds.filter(a=>a!==x);$('#vDlg').close();commit();toast(`${fmt(x.a)} removed from ${g.n}`,()=>{g.adds.push(x);commit()})});
 $('#vClose').onclick=()=>$('#vDlg').close();$('#vEdit').onclick=()=>{$('#vDlg').close();openGoal(goalNow)};$('#vSpend').onclick=()=>{$('#vDlg').close();openGoalSpend(goalNow)};
 
+/* ---------- sync between devices ----------
+   The password is stretched on this device into 64 bytes. The first half, sent as the
+   account password, signs in to Supabase. The second half is the AES-GCM key that locks
+   the records before upload; it never leaves this device. */
+const SYNC={url:'https://ibgfjmqgturbvbmtfudo.supabase.co',key:'sb_publishable_J3fkh292ZIBNY3NbUVAMGQ_1djD8n2i'};// Your Supabase project URL and publishable (anon) key. Both are public; row-level security keeps each account to its own row.
+const SK='money-manager-session',on=()=>!!SYNC.url;
+let sess=null;try{sess=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}
+if(!on())sess=null;
+let vkey=null,busy=false,again=false,syncErr='',syncT;
+const keep=d=>{sess={...sess,access:d.access_token,refresh:d.refresh_token,exp:Date.now()+(+d.expires_in||3600)*1000,uid:d.user&&d.user.id||sess.uid,email:d.user&&d.user.email||sess.email};localStorage.setItem(SK,JSON.stringify(sess))};
+function keyStore(mode,fn){return new Promise((ok,no)=>{const o=indexedDB.open('money-manager-keys',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');o.onerror=()=>no(o.error);
+  o.onsuccess=()=>{const tx=o.result.transaction('k',mode),q=fn(tx.objectStore('k'));tx.oncomplete=()=>{o.result.close();ok(q.result)};tx.onerror=()=>no(tx.error)}})}
+const te=new TextEncoder(),b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)},unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derive(email,pw){const salt=new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode('money-manager|'+email)));
+  const base=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveBits']),bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,512));
+  return{auth:[...bits.subarray(0,32)].map(b=>b.toString(16).padStart(2,'0')).join(''),key:await crypto.subtle.importKey('raw',bits.slice(32),{name:'AES-GCM'},false,['encrypt','decrypt'])}}
+async function lock(o){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},vkey,te.encode(JSON.stringify(o))));return'v1.'+b64(iv)+'.'+b64(ct)}
+async function unlock(s){const [v,iv,ct]=String(s).split('.');if(v!=='v1')throw 0;return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(iv)},vkey,unb64(ct))))}
+async function api(path,o={}){let res;
+  try{res=await fetch(SYNC.url+path,{method:o.method||'GET',headers:{apikey:SYNC.key,'Content-Type':'application/json',...(o.auth?{Authorization:'Bearer '+sess.access}:{}),...(o.h||{})},body:o.body&&JSON.stringify(o.body),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'})}
+  catch(e){throw new Error('Couldn’t reach the sync server. Check your internet connection.')}
+  const d=await res.json().catch(()=>null);if(!res.ok){const e=new Error('The sync server said no ('+res.status+').');e.status=res.status;e.d=d||{};throw e}return d}
+async function fresh(force){if(!force&&sess.exp-Date.now()>60000)return;
+  try{keep(await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:sess.refresh}}))}
+  catch(e){if(e.status>=400&&e.status<500){await leave();throw new Error('You were signed out. Sign in again to keep syncing.')}throw e}}
+// A signed-in request; if the server rejects the session, renew it once and retry.
+async function rest(path,o={}){await fresh();try{return await api(path,{...o,auth:1})}catch(e){if(e.status!==401)throw e;await fresh(true);return api(path,{...o,auth:1})}}
+
+// Clean records from the server the same way as a backup file, in a fixed order so copies compare equal.
+const byId=(a,b)=>a.id<b.id?-1:a.id>b.id?1:0,SYNCED=['txns','bills','goals','del','cur','start','cats','incs','plans','su','rev','asked'];
+function norm(p){p=p||{};return{txns:(Array.isArray(p.txns)?p.txns:[]).filter(t=>isTx(t)&&t.id).map(t=>({id:String(t.id).slice(0,40),u:+t.u||0,d:t.d,t:t.t,c:t.c.slice(0,30),a:r2(t.a),n:String(t.n||'').slice(0,120),ts:+t.ts||0,...link(t)})).sort(byId),
+  bills:okBills(p.bills).sort(byId),goals:okGoals(p.goals).map(g=>({...g,adds:g.adds.sort(byId)})).sort(byId),del:okDel(p.del),cur:CURS[p.cur]?p.cur:'INR',start:okStart(p.start)||1,
+  cats:Array.isArray(p.cats)?p.cats.filter(c=>c&&typeof c.k==='string').map(c=>({k:c.k.slice(0,30),b:Math.max(0,+c.b||0)})):DEF.map(c=>({...c})),incs:Array.isArray(p.incs)?okIncs(p.incs):INC.slice(),plans:okPlans(p.plans),su:+p.su||0,rev:isDay(p.rev)?p.rev:'',asked:p.asked===true}}
+const mine=()=>norm(state);
+// Combine two copies: the newer version of each item wins, deletions win over older versions, the newer settings win.
+function merge(a,b){const del={...a.del};for(const k in b.del)del[k]=Math.max(del[k]||0,b.del[k]);
+  const pick=(x,y)=>{const m=new Map();for(const it of [...x,...y]){const c=m.get(it.id);if(!c||it.u>c.u)m.set(it.id,it)}return[...m.values()].filter(it=>!(del[it.id]>=it.u)).sort(byId)};
+  const goals=pick(a.goals,b.goals).map(g=>{const adds=new Map();for(const s of [...a.goals,...b.goals])if(s.id===g.id)for(const x of s.adds)if(!(del[x.id]>0))adds.set(x.id,x);return{...g,adds:[...adds.values()].sort(byId)}});
+  const txns=pick(a.txns,b.txns),bills=pick(a.bills,b.bills),live=new Set([...txns,...bills,...goals].map(x=>x.id));for(const k of Object.keys(del))if(live.has(k))delete del[k];
+  const set=b.su>a.su?b:a;
+  return norm({txns,bills,goals,del,cur:set.cur,start:set.start,cats:set.cats,incs:set.incs,plans:set.plans,su:set.su,rev:a.rev>b.rev?a.rev:b.rev,asked:a.asked||b.asked})}
+function adopt(m){const was=state.start;Object.assign(state,m);state.sample=false;curYM=ymOf(todayStr);if(was!==state.start)view=curYM;known=snap();saveLocal();fillFilt();render()}
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+async function sync(){if(!sess||!on())return;if(busy){again=true;return}busy=true;syncErr='';showAcct('Syncing…');
+  try{if(!vkey)vkey=await keyStore('readonly',s=>s.get('vault')).catch(()=>null);if(!vkey)throw new Error('Sign in again on this device to unlock your records.');
+    for(let i=0;;i++){if(i>4)throw new Error('Another device kept changing the records. Try again.');
+      const row=(await rest(`/rest/v1/vaults?select=data,rev&user_id=eq.${encodeURIComponent(sess.uid)}`))[0];
+      let theirs=null;if(row){try{theirs=norm(await unlock(row.data))}catch(e){throw new Error('Couldn’t unlock the synced records. Was the password changed on another device?')}}
+      let m=theirs?merge(mine(),theirs):mine();if(!same(m,mine()))adopt(m);
+      if(theirs&&same(m,theirs))break;
+      const data=await lock(m),h={Prefer:'return=representation'};
+      const done=row?await rest(`/rest/v1/vaults?user_id=eq.${encodeURIComponent(sess.uid)}&rev=eq.${row.rev}`,{method:'PATCH',h,body:{data,rev:row.rev+1}})
+        :await rest('/rest/v1/vaults',{method:'POST',h,body:{user_id:sess.uid,data,rev:1}}).catch(e=>{if(e.status===409)return[];throw e});
+      if(done&&done.length)break}
+    if(sess){sess.last=Date.now();localStorage.setItem(SK,JSON.stringify(sess))}}
+  catch(e){syncErr=e&&e.message||'Sync failed.'}
+  busy=false;showAcct();if(again){again=false;sync()}}
+function queueSync(){if(!sess)return;clearTimeout(syncT);syncT=setTimeout(sync,1200)}
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?`${m} minute${m>1?'s':''} ago`:new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+function showAcct(msg){$('#acct').hidden=!on();if(!on())return;$('#signIn').hidden=!!sess;$('#syncNow').hidden=$('#signOut').hidden=!sess;
+  $('#acctTxt').textContent=!sess?'Sign in on each device to see the same records. They’re locked on your device before upload, so the server can’t read them.':`Signed in as ${sess.email}. `+(msg||(syncErr?'Not synced: '+syncErr:sess.last?'Synced '+ago(sess.last)+'.':'Not synced yet.'));
+  $('#acctTxt').classList.toggle('neg',!msg&&!!syncErr);
+  $('#store').textContent=sess?'Saved on this device, and locked in your account so your other devices can sync it. Backups are still worth keeping: they’re the only way back if you forget your password.':'Saved on this device only, and works without internet. Save a backup now and then, since uninstalling the app or clearing browser data deletes your entries.'}
+async function leave(){clearTimeout(syncT);const s=sess;sess=null;vkey=null;localStorage.removeItem(SK);try{await keyStore('readwrite',x=>x.clear())}catch(e){}
+  if(s)api('/auth/v1/logout',{method:'POST',h:{Authorization:'Bearer '+s.access}}).catch(()=>{});showAcct()}
+
+let aNew=false;
+function aMode(n){aNew=n;$('#aIn').setAttribute('aria-pressed',!n);$('#aNew').setAttribute('aria-pressed',n);$('#aPw2Box').hidden=!n;$('#aPw').autocomplete=n?'new-password':'current-password';$('#aGo').textContent=n?'Create':'Sign in';$('#aErr').hidden=true}
+$('#aIn').onclick=()=>aMode(false);$('#aNew').onclick=()=>aMode(true);$('#aCancel').onclick=()=>$('#aDlg').close();
+$('#signIn').onclick=()=>{$('#aPw').value=$('#aPw2').value='';aMode(false);$('#aDlg').showModal()};
+const aSay=m=>{$('#aErr').textContent=m;$('#aErr').hidden=false};
+$('#aForm').addEventListener('submit',async e=>{e.preventDefault();if($('#aGo').disabled)return;
+  const email=$('#aEmail').value.trim().toLowerCase(),pw=$('#aPw').value;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return aSay('Enter your email address.');
+  if(aNew&&pw.length<10)return aSay('Use at least 10 characters. A few unrelated words are easy to remember.');
+  if(!pw)return aSay('Enter your password.');if(aNew&&pw!==$('#aPw2').value)return aSay('The two passwords don’t match.');
+  $('#aGo').disabled=true;$('#aGo').textContent='Please wait…';$('#aErr').hidden=true;
+  try{const{auth,key}=await derive(email,pw);let d;
+    if(aNew){d=await api('/auth/v1/signup',{method:'POST',body:{email,password:auth}});
+      if(!d||!d.access_token){aMode(false);return aSay(d&&d.identities&&!d.identities.length?'This email already has an account. Sign in instead.':'Check your email for a link to confirm your account, then sign in here.')}}
+    else d=await api('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password:auth}});
+    sess={email};keep(d);vkey=key;await keyStore('readwrite',s=>s.put(key,'vault')).catch(()=>{});
+    if(state.sample){dropSample();state.txns=[];state.su=-1;known=snap();saveLocal()}
+    $('#aDlg').close();render();toast('Signed in');await sync()}
+  catch(x){const t=JSON.stringify(x.d||{}).toLowerCase();
+    aSay(x.status===429?'Too many tries. Wait a few minutes, then try again.':t.includes('confirm')?'Confirm your email first using the link we sent, then sign in.':t.includes('already')?'This email already has an account. Sign in instead.':/signup|sign_up|signups/.test(t)&&/disabled|not allowed/.test(t)?'New accounts are turned off for this app.':x.status===400&&!aNew?'Email or password is wrong.':x.message||'Something went wrong.')}
+  finally{const shown=!$('#aErr').hidden;$('#aGo').disabled=false;aMode(aNew);$('#aErr').hidden=!shown}});
+$('#syncNow').onclick=()=>sync();
+$('#signOut').onclick=()=>{$('#oDel').textContent='Delete my records from the server';$('#oDlg').showModal()};$('#oCancel').onclick=()=>$('#oDlg').close();
+$('#oKeep').onclick=async()=>{$('#oDlg').close();await leave();toast('Signed out. Your records are still on this device.')};
+$('#oWipe').onclick=async()=>{$('#oDlg').close();await leave();localStorage.removeItem(LK);localStorage.setItem(SEEN,'1');location.reload()};
+let delArmed=0;
+$('#oDel').onclick=async()=>{const b=$('#oDel');if(Date.now()-delArmed>5000){delArmed=Date.now();b.textContent='Tap again to delete from the server';return}
+  b.textContent='Deleting…';try{await rest(`/rest/v1/vaults?user_id=eq.${encodeURIComponent(sess.uid)}`,{method:'DELETE'});$('#oDlg').close();await leave();toast('Deleted from the server and signed out')}catch(e){b.textContent=e.message}};
+addEventListener('online',()=>sync());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+
 /* ---------- month review ---------- */
 let rYM='';
 const dailyBy=ym=>{const by={};for(const t of state.txns)if(ymOf(t.d)===ym&&isDaily(t))by[t.c]=(by[t.c]||0)+t.a;return by};
@@ -957,7 +1090,7 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textar
 // Left open past midnight: start again so "today" and the month are right.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&new Date().toDateString()!==today.toDateString()&&!document.querySelector('dialog[open]'))location.reload()});
 
-loadLocal();fillFilt();go('home');render();
+loadLocal();known=snap();fillFilt();go('home');render();sync();
 // First visit: offer setup once. After that the example stays until it's replaced.
 try{if(state.sample&&!localStorage.getItem(SEEN)){localStorage.setItem(SEEN,'1');openSetup([0,1,2,3])}}catch(e){}
 }

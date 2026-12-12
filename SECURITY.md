@@ -11,8 +11,17 @@ Only the latest version is supported.
 
 ## Known limits
 
-- Entries and backup files are not encrypted. Anyone with access to the
-  unlocked device, browser profile or backup file can read them.
+- Entries on the device and backup files are not encrypted. Anyone with access
+  to the unlocked device, browser profile or backup file can read them.
+- Synced records are encrypted with AES-GCM using a key derived from the
+  password with PBKDF2-SHA-256 (600,000 rounds). A different part of the same
+  derivation is used as the account password, so the server never receives the
+  key. Anyone who obtains the encrypted copy can still try to guess the
+  password offline, so a weak password weakens the encryption.
+- The sync server sees the email address, when each device syncs, and roughly
+  how large the records are.
+- The publishable Supabase key in `index.html` is public by design. Access to
+  the records depends on the row-level security in `supabase.sql`.
 - Browser storage is shared by every page on the same origin. On GitHub Pages,
   all project sites under one `NAME.github.io` address can read each other's
   storage, so host this app only alongside sites you trust.

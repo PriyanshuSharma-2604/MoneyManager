@@ -23,12 +23,15 @@ Every part is optional, and you can change it later in Settings or Plan.
 
 ## Privacy
 
-- Your entries are stored only in your browser, on your device. The app does
-  not upload them.
-- There are no accounts, analytics, ads or third-party requests. Fonts are
-  included in this repository.
-- A Content-Security-Policy in `index.html` restricts the page to loading
-  resources from, and connecting to, its own site.
+- Your entries are stored in your browser, on your device. Unless you sign in
+  to sync, the app does not upload them.
+- If you sign in, your records are encrypted on your device with a key made
+  from your password before they are uploaded. The sync server (Supabase)
+  stores only that encrypted copy, your email address, and when you sync.
+- There are no analytics, ads or other third-party requests. Fonts are included
+  in this repository.
+- A Content-Security-Policy in `index.html` restricts the page to its own site
+  and, for sync, to its Supabase project.
 - The hosting provider (such as GitHub Pages) can see ordinary web request
   details, such as your IP address, when the app loads or checks for updates.
 - Entries and backups are **not encrypted**. See [SECURITY.md](SECURITY.md) for
@@ -46,9 +49,19 @@ You need internet for this step only.
 Open it once from the home-screen icon while online. After that it works in
 flight mode.
 
+## Sync between devices
+
+Open **Settings > Sync between devices** on each device and sign in with the
+same email and password. Changes sync when you open the app and shortly after
+you make them. Each device keeps working offline and catches up later.
+
+Your password also unlocks your records, and **it can't be reset**. If you
+forget it, the synced copy can't be opened by you or anyone else, so keep
+saving backups. Use a long password you don't use anywhere else.
+
 ## Keep your data safe
 
-- Each phone has its own copy of its entries. Nothing syncs.
+- Without sync, each device has its own copy of its entries.
 - Deleting the app or clearing the browser's data deletes the entries.
 - Use **Save a backup** regularly and keep the file somewhere private.
   **Restore or import** brings it back.
@@ -68,6 +81,21 @@ Any static host with HTTPS works. For GitHub Pages:
    `https://YOUR-NAME.github.io/money/`.
 
 When you change any app file, also change `VERSION` at the top of `sw.js`.
+
+### Set up sync (optional)
+
+Without these steps the app works as before, and the sync option stays hidden.
+
+1. Create a free project at [supabase.com](https://supabase.com).
+2. In **SQL Editor**, run [`supabase.sql`](supabase.sql).
+3. In **Authentication > URL Configuration**, set **Site URL** to your app's
+   address.
+4. In `index.html`, set `SYNC` to your project URL and its publishable (anon)
+   key, and add the project URL to `connect-src` in the
+   Content-Security-Policy. Never use the secret or `service_role` key.
+5. After creating your own account, turn off **Allow new users to sign up** in
+   **Authentication > Sign In / Providers**, so strangers can't use your
+   project.
 Phones pick up the new version when the app is next opened with internet.
 
 ## License

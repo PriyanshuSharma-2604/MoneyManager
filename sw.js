@@ -1,5 +1,5 @@
 // Money Manager offline cache. Bump VERSION whenever any app file changes.
-const VERSION = 'money-v9';
+const VERSION = 'money-v10';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png',
   'fonts/inter-latin-ext.woff2', 'fonts/inter-latin.woff2', 'fonts/inter-tight-latin-ext.woff2', 'fonts/inter-tight-latin.woff2'];
 

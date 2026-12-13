@@ -193,20 +193,22 @@ textarea{width:100%;min-height:140px;background:var(--well);color:var(--ink);bor
     </div>
     <div id="list"></div>
   </div>
-  <div class="v vPlanSeg" data-v="budgets"><div class="seg seg3" id="planSeg" role="group" aria-label="Show"><button type="button" data-p="goals">Goals</button><button type="button" data-p="budgets">Budgets</button><button type="button" data-p="bills">Bills</button></div></div>
+  <div class="v vSplit" data-v="budgets"><div id="split"></div></div>
+  <div class="v vPlanSeg" data-v="budgets"><div class="seg seg3" id="planSeg" role="group" aria-label="Show"><button type="button" data-p="bills">Bills</button><button type="button" data-p="goals">Savings</button><button type="button" data-p="budgets">Spending</button></div></div>
+  <div class="v vBills" data-v="budgets">
+    <div class="hd" id="billHd"><h2>Bills <span class="hsum num" id="billTot"></span></h2><button class="btn" id="addBill">Add bill</button></div>
+    <div id="bills"></div>
+  </div>
   <div class="v vGoals" data-v="budgets">
-    <div class="hd"><h2>Savings goals</h2><button class="btn" id="addGoal">Add goal</button></div>
+    <div class="hd"><h2>Savings <span class="hsum num" id="saveTot"></span></h2><button class="btn" id="addGoal">Add goal</button></div>
+    <div class="saveLn" id="saveLn"></div>
     <div id="goals"></div>
     <p class="legend" id="goalSum" hidden></p>
   </div>
   <div class="v vBudgets" data-v="budgets">
-    <div class="hd" id="budHd"><h2>Budgets</h2><button class="btn" id="editB">Edit budgets</button></div>
+    <div class="hd" id="budHd"><h2>Everyday spending <span class="hsum num" id="dayTot"></span></h2><button class="btn" id="editB">Set limits</button></div>
     <div id="env"></div>
     <p class="legend" id="paceKey"><span style="display:inline-block;width:2px;height:14px;background:var(--soft);vertical-align:-2px;margin-right:8px"></span>Where spending would be if it ran evenly through the month</p>
-  </div>
-  <div class="v vBills" data-v="budgets">
-    <div class="hd" id="billHd"><h2>Regular bills</h2><button class="btn" id="addBill">Add bill</button></div>
-    <div id="bills"></div>
   </div>
   <div class="v vWhere" data-v="trends"><div class="hd"><h2 id="whereH">Where it went</h2><span class="legend num" id="whereN"></span></div><div id="where"></div></div>
   <div class="v vMonths" data-v="trends">
@@ -269,11 +271,12 @@ label{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}
 </form></dialog>
 
 <dialog id="bDlg" aria-labelledby="bTitle"><form id="bForm" novalidate>
-  <h2 id="bTitle">Monthly budgets</h2>
+  <h2 id="bTitle">Spending limits</h2>
+  <p class="soft" style="margin:0 0 4px">A monthly limit for everyday spending. Leave 0 for no limit. Bills are planned separately.</p>
   <div class="blist" id="blist"></div>
-  <div class="brow"><input id="nName" placeholder="New category" maxlength="30" aria-label="New category name"><input id="nAmt" type="number" min="0" step="1" inputmode="numeric" placeholder="Budget" aria-label="New category budget"><button type="button" class="btn icon" id="nAdd" aria-label="Add category">+</button></div>
+  <div class="brow"><input id="nName" placeholder="New category" maxlength="30" aria-label="New category name"><input id="nAmt" type="number" min="0" step="1" inputmode="numeric" placeholder="Limit" aria-label="New category limit"><button type="button" class="btn icon" id="nAdd" aria-label="Add category">+</button></div>
   <p class="soft" id="bTot" style="margin:0"></p>
-  <div class="acts"><span><button type="button" class="btn" id="bCancel">Cancel</button><button class="btn pri" type="submit">Save<span class="lg"> budgets</span></button></span></div>
+  <div class="acts"><span><button type="button" class="btn" id="bCancel">Cancel</button><button class="btn pri" type="submit">Save<span class="lg"> limits</span></button></span></div>
 </form></dialog>
 
 <dialog id="sDlg" aria-labelledby="sTitle"><form id="sForm" novalidate>
@@ -398,14 +401,12 @@ body:not([data-tab=home]) .notes:not(:has(#warn:not([hidden]))){display:none}
   body[data-tab=entries] .views,body[data-tab=settings] .views{grid-template-columns:minmax(0,1fr)}
   .vEntries,.vSet{width:min(100%,880px);justify-self:center}
   .vSet{width:min(100%,720px)}
-  body[data-tab=budgets] .views{grid-template-columns:repeat(3,minmax(0,1fr))}
+  body[data-tab=budgets] .views{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:24px}
+  body[data-tab=budgets] .vSplit{grid-column:1/-1}
+  body[data-tab=budgets] .vBills{grid-area:2/1}body[data-tab=budgets] .vGoals{grid-area:3/1}body[data-tab=budgets] .vBudgets{grid-area:2/2/span 2/3}
   #budHd,#billHd{margin-top:0}
   body[data-tab=trends] .views{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   body[data-tab=trends] .vChart{grid-column:1/-1}body[data-tab=trends] .fig{min-height:300px}
-}
-@media(min-width:761px) and (max-width:1100px){
-  body[data-tab=budgets] .views{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  body[data-tab=budgets] .vBudgets{grid-area:1/1/span 2/2}body[data-tab=budgets] .vGoals{grid-area:1/2}body[data-tab=budgets] .vBills{grid-area:2/2}
 }
 .ph{display:none}
 .acts .lg{display:inline;margin:0}
@@ -436,7 +437,8 @@ body:not([data-tab=home]) .notes:not(:has(#warn:not([hidden]))){display:none}
   .vWhere{margin-bottom:24px}
   .vPlanSeg{position:sticky;top:calc(56px + env(safe-area-inset-top,0px));z-index:4;background:var(--bg);padding-bottom:8px}
   body[data-plan=goals] :is(.vBudgets,.vBills),body[data-plan=budgets] :is(.vGoals,.vBills),body[data-plan=bills] :is(.vGoals,.vBudgets){display:none!important}
-  .vPlanSeg+div,.vGoals,.vBudgets,.vBills{padding-top:6px!important}
+  .vGoals,.vBudgets,.vBills{padding-top:6px!important}
+  .vSplit{padding-top:12px!important}
   #budHd,#billHd{margin-top:0}
   .set{gap:12px}
   .card{padding:16px}
@@ -598,7 +600,35 @@ dialog::backdrop{background:rgba(8,3,11,.6);-webkit-backdrop-filter:blur(6px);ba
   .vPlanSeg{background:rgba(21,12,26,.92)}
   dialog{border-radius:0;background:var(--panel)}
   .env:first-child,.goal:first-child{border-top:0}
+  .split{padding:18px}
 }
+/* plan */
+.hsum{font-size:15px;font-weight:500;color:var(--soft);margin-left:6px;letter-spacing:0}
+.split{border-radius:24px;padding:22px 24px;background:radial-gradient(120% 120% at 0% 0%,rgba(154,134,182,.16),transparent 60%),linear-gradient(160deg,#2a1833,#1c1023 75%);border:1px solid var(--hair)}
+.split .r{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}
+.split h2{margin:0}
+.sbar{display:flex;gap:3px;height:14px;margin:16px 0 14px;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.06)}
+.sbar i{display:block;min-width:4px;transition:width .4s}
+.kb{background:var(--dusk)}.ks{background:var(--good)}.kd{background:var(--rose)}.kl{background:rgba(255,255,255,.16)}
+.skey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.skey>div{display:flex;flex-direction:column;gap:2px;font-size:14px}
+.skey b{font-size:18px;font-weight:600}
+.skey .dot{margin-right:6px}
+.smsg{margin:14px 0 0;font-size:15px;color:var(--soft)}
+.split.none{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+.split.none p{margin:6px 0 0;max-width:52ch}
+.bl .tx.bill{grid-template-columns:auto minmax(0,1fr) auto!important}
+.bl.noact{grid-template-columns:minmax(0,1fr)}
+.bl{border-top:1px solid var(--hair)}.bl:first-child{border-top:0}
+.warnT{color:var(--warn)}
+.saveLn{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px 10px;border-bottom:1px solid var(--hair);margin-bottom:2px}
+.saveLn .link{margin:0;min-height:36px;padding:0 6px;background:none;border:0;color:var(--rose);font-weight:500;cursor:pointer}.saveLn .link:hover{text-decoration:underline}
+.envS{font-size:13px;margin-top:6px;text-align:right}
+.freeH{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:18px 0 2px;padding-top:12px;border-top:1px solid var(--hair)}
+.freeH:first-child{margin-top:0;padding-top:0;border-top:0}
+.freeH+.env{border-top:0}
+.env.free{padding:9px 0}
+@media(max-width:420px){.skey{grid-template-columns:repeat(2,minmax(0,1fr))}.skey b{font-size:16px}}
 </style>
 <div class="toast" id="toast" hidden role="status"><span id="toastMsg"></span><button id="toastUndo" hidden>Undo</button></div>
 
@@ -757,7 +787,7 @@ function render(){
   else if(past)h=left>=0?`Finished ${fmt(left)} under budget`:`Finished ${fmt(-left)} over budget`;
   else h=st.sp?`${fmt(st.sp)} already planned`:'Nothing spent yet';
   $('#chartH').textContent=h;
-  renderEnv(st,isCur&&B?day/n:null);renderList(st);renderRecent(st);renderBills();renderGoals();renderWhere(st);renderTrend();draw();
+  renderEnv(st,isCur?day/n:null);renderSplit(st);renderList(st);renderRecent(st);renderBills();renderGoals();renderWhere(st);renderTrend();draw();
   $('#revBtn').hidden=!past||!st.tx.length;
   const pv=addMonths(curYM,-1),pe=dayAt(pv,daysIn(pv));$('#revNote').hidden=state.sample||state.rev>=pe||!stats(pv).tx.length;$('#revNoteT').textContent=`Your ${mLabel(pv)} review is ready`;
   $('#sampleNote').hidden=!state.sample;$('#planNote').hidden=state.sample||state.asked||!!planFor(curYM);$('#notes').hidden=quiet();
@@ -782,13 +812,22 @@ function renderPlan(pl,st,past,rem){
   $('#figs').innerHTML=figs([[pl.expected?'Expected income':'Income',pl.inc],['To save',pl.save],['Bills',pl.bills],['Everyday spending',pl.day]])}
 
 const EV={1:'Every month',3:'Every 3 months',6:'Every 6 months',12:'Every year'};
-const billRow=b=>{const r=roundOf(b,ix(curYM));return`<button type="button" class="tx bill" data-bill="${esc(b.id)}"><span>${esc(b.n)}<small>${EV[b.ev]} · next ${esc(dLabel(nextDue(b)))}</small></span><span class="num amt">${esc(fmt(b.a))}${b.ev>1&&r&&!skipped(b,r.dueP)?`<small>${esc(fmt(Math.round(b.a/r.months)))} a month</small>`:''}</span></button>`};
+const billLine=(b,status,act)=>`<div class="due bl${act?'':' noact'}"><button type="button" class="tx bill" data-bill="${esc(b.id)}"><span class="av" style="--c:${colOf(b.c)}">${esc(b.n.trim().charAt(0).toUpperCase())}</span><span>${esc(b.n)}<small>${status}${b.ev>1?' · '+EV[b.ev].toLowerCase():''}</small></span><span class="num amt">${esc(fmt(b.a))}</span></button>${act}</div>`;
 function renderBills(){
   const x=new Date(today);x.setDate(x.getDate()+7);const soon=x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate());
   const due=view===curYM?state.bills.flatMap(b=>unpaid(b,soon).map(d=>({b,d}))).sort((a,b)=>a.d.localeCompare(b.d)):[];
   $('#dueBox').hidden=!due.length;
   $('#dueList').innerHTML=due.map(({b,d})=>`<div class="due"><button class="tx" data-pay="${esc(b.id)}" data-due="${d}"><span>${esc(b.n)}<small${d<todayStr?' class="neg"':''}>${d===todayStr?'Due today':(d<todayStr?'Was due ':'Due ')+esc(dLabel(d))}</small></span><span class="num amt">${esc(fmt(b.a))}</span></button><button class="btn" data-paid="${esc(b.id)}" data-due="${d}" aria-label="Mark ${esc(b.n)} paid">Paid</button></div>`).join('');
-  $('#bills').innerHTML=state.bills.slice().sort((a,b)=>nextDue(a).localeCompare(nextDue(b))).map(billRow).join('')||'<p class="empty" style="padding-top:6px">Add rent, EMIs, subscriptions and yearly costs so they’re set aside before you spend.</p>';
+  const P=ix(view),rows=state.bills.map(b=>{const r=roundOf(b,P);if(!r)return{b,o:3,d:b.d,html:billLine(b,`Starts ${short(b.d)}`,'')};
+    const now=r.dueP===P,paid=paysFor(b,r.dueP).length>0,sk=skipped(b,r.dueP);
+    if(!now)return{b,o:2,d:r.due,html:billLine(b,`${fmt(Math.round(b.a/r.months))} set aside this month · due ${gDate(r.due)}`,'')};
+    if(paid)return{b,o:1,d:r.due,html:billLine(b,`<span class="good">Paid</span> · ${short(r.due)}`,'')};
+    if(sk)return{b,o:1,d:r.due,html:billLine(b,`Skipped this month`,'')};
+    const late=r.due<todayStr,canPay=P<=ix(curYM);
+    return{b,o:0,d:r.due,html:billLine(b,r.due===todayStr?'<span class="warnT">Due today</span>':late?`<span class="neg">Overdue · ${short(r.due)}</span>`:`Due ${short(r.due)}`,canPay?`<button type="button" class="btn" data-paid="${esc(b.id)}" data-due="${r.due}" aria-label="Mark ${esc(b.n)} paid">Mark paid</button>`:'')}});
+  rows.sort((x,y)=>x.o-y.o||x.d.localeCompare(y.d));
+  $('#bills').innerHTML=rows.map(x=>x.html).join('')||'<p class="empty" style="padding-top:6px">Add rent, EMIs, subscriptions and yearly costs. They’re taken out of your income before you plan everyday spending.</p>';
+  const bt=state.bills.reduce((s,b)=>s+billCost(b,P),0);$('#billTot').textContent=bt?fmt(Math.round(bt)):'';
   const p=planFor(curYM);$('#planTxt').textContent=(p?`${fmt(p.inc)} a month, saving ${p.pct?p.save+'%':fmt(p.save)}.`:'No income or savings target set.')+` Your month starts on day ${state.start}.`}
 
 function renderGoals(){const{out,need,target}=goalPlan(),e=$('#goalSum');
@@ -804,13 +843,29 @@ function renderRecent(st){
   $('#recent').innerHTML=tx.map(t=>txRow(t,true)).join('')||'<p class="empty">Nothing here yet. Tap + to add your first entry.</p>'}
 
 function renderEnv(st,frac){
-  const rows=state.cats.map(c=>[c.k,+c.b||0]);
-  for(const k of Object.keys(st.by))if(!state.cats.some(c=>c.k===k))rows.push([k,0]);
-  const html=rows.map(([k,b])=>{const sp=st.by[k]||0;if(!b&&!sp)return'';if(phone.matches)return envRow(k,b,sp);const over=sp>b,p=b?Math.min(100,sp/b*100):100;
-    return`<div class="env"><div class="r"><span><span class="dot" style="background:${colOf(k)}"></span>${esc(k)}</span><span class="num">${esc(fmt(sp))} <span class="soft">of ${esc(fmt(b))}</span></span></div><div class="track"><div class="fill${over?' over':p>=90&&b?' warn':''}" style="width:${p.toFixed(1)}%"></div>${frac!=null&&b?`<div class="pace" style="left:${(frac*100).toFixed(1)}%"></div>`:''}</div>${over?`<div class="ovr num">${esc(fmt(sp-b))} over</div>`:''}</div>`}).join('');
-  $('#env').innerHTML=html||'<p class="empty">No budgets yet. Use Edit budgets to set a monthly limit for each category.</p>';
-  $('#paceKey').hidden=frac==null;
+  const by={};for(const t of st.tx)if(isDaily(t))by[t.c]=(by[t.c]||0)+t.a;
+  const lim=state.cats.filter(c=>+c.b>0),free=Object.keys(by).filter(k=>!lim.some(c=>c.k===k)).sort((a,b)=>by[b]-by[a]);
+  const row=(k,b)=>{const sp=by[k]||0,over=sp>b,p=Math.min(100,sp/b*100);
+    return`<div class="env" data-k="${esc(k)}" role="button" tabindex="0"><div class="r"><span><span class="dot" style="background:${colOf(k)}"></span>${esc(k)}</span><span class="num">${esc(fmt(sp))} <span class="soft">of ${esc(fmt(b))}</span></span></div><div class="track"><div class="fill${over?' over':p>=90?' warn':''}" style="width:${p.toFixed(1)}%"></div>${frac!=null?`<div class="pace" style="left:${(frac*100).toFixed(1)}%"></div>`:''}</div>${over?`<div class="envS num neg">${esc(fmt(sp-b))} over</div>`:''}</div>`};
+  let html=lim.map(c=>row(c.k,+c.b)).join('');
+  if(free.length)html+=`<div class="freeH">${lim.length?'No limit set':'Spent this month'}</div>`+free.map(k=>`<div class="env free" data-k="${esc(k)}" role="button" tabindex="0"><div class="r"><span><span class="dot" style="background:${colOf(k)}"></span>${esc(k)}</span><span class="num">${esc(fmt(by[k]))}</span></div></div>`).join('');
+  if(!lim.length)html+=`<p class="empty" style="padding-top:${free.length?14:6}px">${free.length?'Set limits':'Nothing spent yet. Set limits'} for categories like eating out or shopping to see how close you are each month.</p>`;
+  $('#env').innerHTML=html;
+  const dt=Object.values(by).reduce((s,v)=>s+v,0);$('#dayTot').textContent=dt?fmt(Math.round(dt)):'';
+  $('#paceKey').hidden=frac==null||!lim.length;
 }
+
+function renderSplit(st){const pl=budgetOf(view,st),e=$('#split'),p=planFor(view);
+  const sv=$('#saveLn');
+  sv.innerHTML=p?`<span>Saving <b class="num">${esc(fmt(Math.round(pl.target)))}</b> a month${p.pct?` <span class="soft">(${p.save}% of income)</span>`:''}</span><button type="button" class="link" data-plan-edit>Change</button>`:`<span class="soft">No savings target yet</span><button type="button" class="link" data-plan-edit>Set one</button>`;
+  $('#saveTot').textContent=pl&&pl.save?fmt(Math.round(pl.save)):'';
+  if(!pl){e.className='split none';e.innerHTML=`<div><h2>Plan your month</h2><p class="soft">Add your monthly income and a savings target. You’ll see how it splits between bills, savings and everyday spending.</p></div><button type="button" class="btn pri" data-plan-edit>Add income</button>`;return}
+  const{past}=timing(view),left=Math.max(0,pl.safe),parts=[['Bills',pl.bills,'b'],['Savings',pl.save,'s'],['Spent',pl.day,'d'],[past?'Unspent':'Left',left,'l']],T=Math.max(pl.inc,pl.bills+pl.save+pl.day)||1,r=v=>fmt(Math.round(v));
+  const msg=pl.room<=0?`<span class="neg">Bills and savings take ${r(-pl.room)} more than your income.</span>`:pl.safe<0?`<span class="neg">Everyday spending is ${r(-pl.safe)} over what’s left after bills and savings.</span>`:past?`${r(pl.safe)} of ${r(pl.room)} for everyday spending went unspent.`:`After bills and savings, ${r(pl.room)} is free for everyday spending. ${r(pl.safe)} of it is left.`;
+  e.className='split';e.innerHTML=`<div class="r"><h2>How ${esc(mLabel(view))} splits</h2><span class="soft num">${r(pl.inc)} income${pl.expected?' expected':''}</span></div>
+    <div class="sbar" role="img" aria-label="${parts.map(([a,v])=>a+' '+r(v)).join(', ')}">${parts.map(([,v,c])=>v>0?`<i class="k${c}" style="width:${(v/T*100).toFixed(2)}%"></i>`:'').join('')}</div>
+    <div class="skey">${parts.map(([a,v,c])=>`<div><span class="soft"><span class="dot k${c}"></span>${a}</span><b class="num">${esc(r(v))}</b></div>`).join('')}</div>
+    <p class="smsg">${msg}</p>`}
 
 const newest=(a,b)=>b.d.localeCompare(a.d)||(b.ts||0)-(a.ts||0);
 const initial=k=>esc(([...String(k||'?')][0]||'?').toUpperCase());
@@ -981,7 +1036,7 @@ $('#fDel').onclick=()=>{
 /* ---------- budgets dialog ---------- */
 let draft=[];
 function drawB(){$('#blist').innerHTML=draft.map((c,i)=>`<div class="brow"><label for="b${i}" style="margin:0;color:var(--ink)"><span class="dot" style="background:${COLS[i%COLS.length]}"></span>${esc(c.k)}</label><input id="b${i}" data-i="${i}" type="number" min="0" step="1" inputmode="numeric" value="${+c.b||0}"><button type="button" class="btn icon" data-rm="${i}" aria-label="Remove ${esc(c.k)}">×</button></div>`).join('');bTot()}
-const bTot=()=>{$('#bTot').textContent='Total monthly budget: '+fmt(draft.reduce((s,c)=>s+(+c.b||0),0));const pl=budgetOf(curYM,stats(curYM)),over=pl?draft.reduce((s,c)=>s+(+c.b||0),0)-(pl.inc-pl.save):0;if(over>=1)$('#bTot').textContent+='. That’s '+fmt(Math.round(over))+' more than you have after saving.'};
+const bTot=()=>{$('#bTot').textContent='Total limits: '+fmt(draft.reduce((s,c)=>s+(+c.b||0),0));const pl=budgetOf(curYM,stats(curYM)),over=pl?draft.reduce((s,c)=>s+(+c.b||0),0)-pl.room:0;if(over>=1)$('#bTot').textContent+='. That’s '+fmt(Math.round(over))+' more than you have after bills and saving.'};
 $('#editB').onclick=()=>{draft=state.cats.map(c=>({...c}));drawB();$('#bDlg').showModal()};
 $('#blist').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null){draft[i].b=Math.max(0,+e.target.value||0);bTot()}});
 $('#blist').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){draft.splice(+b.dataset.rm,1);drawB()}});
@@ -1010,10 +1065,11 @@ $('#billForm').addEventListener('submit',e=>{e.preventDefault();
 const putBill=(list,b)=>{const i=list.findIndex(x=>x.id===b.id);if(i<0)list.push(b);else list[i]=b};
 function editBill(b){openBill(b,state.cats.map(c=>c.k),x=>{putBill(state.bills,x);commit();toast(b?'Bill updated':'Bill added')},()=>{state.bills=state.bills.filter(x=>x!==b);commit();toast('Bill deleted',()=>{state.bills.push(b);commit()})})}
 $('#addBill').onclick=()=>editBill(null);
-$('#bills').addEventListener('click',e=>{const r=e.target.closest('[data-bill]');if(r)editBill(state.bills.find(b=>b.id===r.dataset.bill))});
-$('#dueList').addEventListener('click',e=>{const r=e.target.closest('[data-due]');if(!r)return;const b=state.bills.find(b=>b.id===(r.dataset.paid||r.dataset.pay)),due=r.dataset.due;if(!b)return;
-  if(r.dataset.pay){openBillPay(b,due);return}
-  const t={id:nid(),d:todayStr,t:'e',c:b.c,a:b.a,n:b.n,ts:Date.now(),b:b.id,bd:due,...(SBILLS.some(s=>s.id===b.id)?{x:1}:{})};state.txns.push(t);commit();toast(b.n+' marked paid',()=>{state.txns=state.txns.filter(x=>x!==t);commit()})});
+function payDue(e){const r=e.target.closest('[data-due]');if(!r)return false;const b=state.bills.find(b=>b.id===(r.dataset.paid||r.dataset.pay)),due=r.dataset.due;if(!b)return true;
+  if(r.dataset.pay){openBillPay(b,due);return true}
+  const t={id:nid(),d:todayStr,t:'e',c:b.c,a:b.a,n:b.n,ts:Date.now(),b:b.id,bd:due,...(SBILLS.some(s=>s.id===b.id)?{x:1}:{})};state.txns.push(t);commit();toast(b.n+' marked paid',()=>{state.txns=state.txns.filter(x=>x!==t);commit()});return true}
+$('#bills').addEventListener('click',e=>{if(payDue(e))return;const r=e.target.closest('[data-bill]');if(r)editBill(state.bills.find(b=>b.id===r.dataset.bill))});
+$('#dueList').addEventListener('click',payDue);
 
 /* ---------- goals ---------- */
 let goalNow=null;
@@ -1217,6 +1273,7 @@ $('#sForm').addEventListener('submit',e=>{e.preventDefault();
   $('#sDlg').close();commit();fillFilt();go(S.fresh||steps.length>2?'home':document.body.dataset.tab);toast(steps.length>2?'You’re set up':'Saved')});
 $('#fresh').onclick=()=>openSetup([0,1,2,3]);$('#planGo').onclick=()=>openSetup([0,1,3]);
 $('#planLater').onclick=()=>{state.asked=true;commit();toast('You can set this up later in Settings')};
+document.addEventListener('click',e=>{if(e.target.closest('[data-plan-edit]'))$('#planEdit').click()});
 $('#planEdit').onclick=()=>openSetup(state.sample?[0,1,2,3]:[0,1]);$('#catEdit').onclick=()=>openSetup(state.sample?[0,1,2,3]:[2]);
 
 /* ---------- toast ---------- */

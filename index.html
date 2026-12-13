@@ -51,22 +51,33 @@ input,select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid 
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 header.band{padding-block:10px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
 .top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
-.brand{font-weight:600}
+.brand{font-weight:600;white-space:nowrap}
 .mnav{display:flex;align-items:center;gap:6px}
 .mnav h1{font-size:clamp(22px,2.6vw,30px);font-weight:500;min-width:8.2em;text-align:center}
 .icon{width:44px;padding:0;font-size:20px}
 .ends{display:flex;gap:8px}
+.lnav{display:flex;align-items:center;gap:24px}
+.dnav{display:flex;gap:2px}
+.dnav button{min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--soft);cursor:pointer;font-weight:500}
+.dnav button:hover{color:var(--ink);background:var(--panel)}
+.dnav button[aria-current]{color:var(--ink);background:var(--panel);box-shadow:inset 0 -2px 0 var(--rose)}
+#gear{background:none;border-color:transparent}
+#gear[aria-current]{color:var(--rose)}
+@media(min-width:761px){.top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.ends{justify-content:end}body[data-tab=settings] .mnav{visibility:hidden}}
+@media(min-width:761px) and (max-width:1060px){.brand{display:none}.mnav h1{min-width:0;font-size:22px}}
+@media(min-width:761px) and (max-width:940px){.dnav button{padding:0 8px}.mnav h1{font-size:19px}.mnav{gap:2px}.ends .lg{display:none}.lnav{gap:8px}}
 @media(max-width:600px){.brand,.lg{display:none}.mnav h1{min-width:0;font-size:20px}.top{flex-wrap:nowrap}.ends .btn{padding:0 14px}}
 </style>
 <header class="band"><div class="wrap top">
-  <div class="brand">Money manager</div>
+  <div class="lnav"><div class="brand">Money manager</div>
+  <nav class="dnav" aria-label="Sections"><button data-tab="home">Home</button><button data-tab="entries">Entries</button><button data-tab="budgets">Plan</button><button data-tab="trends">Trends</button></nav></div>
   <div class="mnav">
     <button class="btn icon" id="prev" aria-label="Previous month">‹</button>
     <h1 id="month">This month</h1>
     <button class="btn icon" id="next" aria-label="Next month">›</button>
   </div>
   <h1 class="ph" id="setT">Settings</h1>
-  <div class="ends"><button class="btn" id="goNow" hidden>This month</button><button class="btn pri" id="add" aria-label="Add entry">Add<span class="lg"> entry</span></button><button class="btn icon ph" id="gear" data-tab="settings" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div>
+  <div class="ends"><button class="btn" id="goNow" hidden>This month</button><button class="btn pri" id="add" aria-label="Add entry">Add<span class="lg"> entry</span></button><button class="btn icon" id="gear" data-tab="settings" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div>
 </div></header>
 
 <style>
@@ -80,12 +91,11 @@ header.band{padding-block:10px;padding-top:calc(10px + env(safe-area-inset-top,0
   <div class="wrap note" id="sampleNote"><span><span class="lg">These are sample entries so you can see how it works. Look around, then set up your own.</span><span class="ph">These are sample entries</span></span><button class="btn" id="fresh">Set up mine</button></div>
   <div class="wrap note" id="planNote" hidden><span>See what’s safe to spend each day</span><span class="nb"><button class="btn" id="planLater">Not now</button><button class="btn pri" id="planGo">Set up</button></span></div>
   <div class="wrap note" id="revNote" hidden><span id="revNoteT"></span><button class="btn pri" id="revGo">View</button></div>
-  <div class="wrap note" id="installNote" hidden><span id="installTxt">Install this app to use it without internet.</span><button class="btn pri" id="installBtn" hidden>Install app</button></div>
+  <div class="wrap note" id="installNote" hidden><span id="installTxt">Install this app to use it without internet.</span><span class="nb"><button class="btn pri" id="installBtn" hidden>Install app</button><button class="btn icon" id="installNo" aria-label="Don’t show this again">×</button></span></div>
   <div class="wrap note bad" id="warn" hidden></div>
 </div>
 
 <style>
-.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px)}
 .big{font-size:clamp(52px,8vw,104px);font-weight:300;margin:4px 0 10px}
 .big.over{color:var(--rose)}
 .figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);margin-top:26px}
@@ -106,28 +116,8 @@ header.band{padding-block:10px;padding-top:calc(10px + env(safe-area-inset-top,0
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 svg text{font:14px Inter,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
 svg text.hi{fill:var(--ink);font-weight:600}
-@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.fig{min-height:260px}.chartcol{margin-top:8px}}
 </style>
-<section class="band"><div class="wrap hero">
-  <div data-v="home">
-    <div class="soft" id="leftLbl">Left to spend this month</div>
-    <div class="big num" id="left">—</div>
-    <div class="soft" id="leftSub"></div>
-    <div class="track ph" id="monthBar"><div class="fill" id="monthFill"></div></div>
-    <div class="figs" id="figs"></div>
-    <button class="btn" id="revBtn" hidden>See month review</button>
-    <div id="dueBox" hidden><div class="hd"><h2>Bills due</h2></div><div id="dueList"></div></div>
-    <div class="ph" id="overBox" hidden><div class="hd"><h2>Over budget</h2></div><div id="overList"></div></div>
-    <div class="ph"><div class="hd"><h2>Recent</h2><button class="btn link" data-tab="entries">See all</button></div><div id="recent"></div></div>
-  </div>
-  <div class="chartcol" data-v="trends">
-    <h2 class="charth" id="chartH">Spending against budget pace</h2>
-    <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Running total of spending this month against an even pace"></svg></div>
-  </div>
-</div></section>
-
 <style>
-.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px)}
 .hd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
 .env{padding:12px 0;border-top:1px solid var(--line)}
 .env .r{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px}
@@ -146,30 +136,8 @@ svg text.hi{fill:var(--ink);font-weight:600}
 .tx .amt{font-weight:500;padding-left:12px}
 .tx .amt.in{color:var(--soft)}
 .empty{padding:28px 4px;color:var(--soft)}
-@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:420px){.tools{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="band" style="padding-top:0"><div class="wrap two">
-  <div data-v="budgets">
-    <div class="hd"><h2>Savings goals</h2><button class="btn" id="addGoal">Add goal</button></div>
-    <div id="goals"></div>
-    <p class="legend" id="goalSum" hidden></p>
-    <div class="hd" id="budHd"><h2>Budgets</h2><button class="btn" id="editB">Edit budgets</button></div>
-    <div id="env"></div>
-    <p class="legend" id="paceKey"><span style="display:inline-block;width:2px;height:14px;background:var(--soft);vertical-align:-2px;margin-right:8px"></span>Where spending would be if it ran evenly through the month</p>
-    <div class="hd" id="billHd"><h2>Regular bills</h2><button class="btn" id="addBill">Add bill</button></div>
-    <div id="bills"></div>
-  </div>
-  <div data-v="entries">
-    <div class="hd"><h2 id="listH">Statement</h2><span class="legend num" id="listN"></span></div>
-    <div class="tools">
-      <input id="q" type="search" placeholder="Search notes, categories, amounts" aria-label="Search entries">
-      <select id="filt" aria-label="Filter entries"></select>
-    </div>
-    <div id="list"></div>
-  </div>
-</div></section>
-
 <style>
 #billHd,#budHd{margin-top:30px}
 .goal{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 0;cursor:pointer}
@@ -199,17 +167,59 @@ svg text.hi{fill:var(--ink);font-weight:600}
 .btns{display:flex;flex-wrap:wrap;gap:10px}
 textarea{width:100%;min-height:140px;background:var(--well);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:13px/1.4 ui-monospace,monospace}
 </style>
-<section class="band" style="padding-top:0"><div class="wrap two">
-  <div data-v="trends">
+<main class="band"><div class="wrap views">
+  <div class="v vHero" data-v="home">
+    <div class="soft" id="leftLbl">Left to spend this month</div>
+    <div class="big num" id="left">—</div>
+    <div class="soft" id="leftSub"></div>
+    <div class="track ph" id="monthBar"><div class="fill" id="monthFill"></div></div>
+    <div class="figs" id="figs"></div>
+    <button class="btn" id="revBtn" hidden>See month review</button>
+  </div>
+  <div class="v vChart chartcol" data-v="home trends">
+    <h2 class="charth" id="chartH">Spending against budget pace</h2>
+    <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Running total of spending this month against an even pace"></svg></div>
+  </div>
+  <div class="v vDue" data-v="home">
+    <div id="dueBox" hidden><div class="hd"><h2>Bills due</h2></div><div id="dueList"></div></div>
+    <div id="overBox" hidden><div class="hd"><h2>Over budget</h2></div><div id="overList"></div></div>
+  </div>
+  <div class="v vRecent" data-v="home"><div class="hd"><h2>Recent</h2><button class="btn link" data-tab="entries">See all</button></div><div id="recent"></div></div>
+  <div class="v vEntries" data-v="entries">
+    <div class="hd"><h2 id="listH">Statement</h2><span class="legend num" id="listN"></span></div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search notes, categories, amounts" aria-label="Search entries">
+      <select id="filt" aria-label="Filter entries"></select>
+    </div>
+    <div id="list"></div>
+  </div>
+  <div class="v vPlanSeg" data-v="budgets"><div class="seg seg3" id="planSeg" role="group" aria-label="Show"><button type="button" data-p="goals">Goals</button><button type="button" data-p="budgets">Budgets</button><button type="button" data-p="bills">Bills</button></div></div>
+  <div class="v vGoals" data-v="budgets">
+    <div class="hd"><h2>Savings goals</h2><button class="btn" id="addGoal">Add goal</button></div>
+    <div id="goals"></div>
+    <p class="legend" id="goalSum" hidden></p>
+  </div>
+  <div class="v vBudgets" data-v="budgets">
+    <div class="hd" id="budHd"><h2>Budgets</h2><button class="btn" id="editB">Edit budgets</button></div>
+    <div id="env"></div>
+    <p class="legend" id="paceKey"><span style="display:inline-block;width:2px;height:14px;background:var(--soft);vertical-align:-2px;margin-right:8px"></span>Where spending would be if it ran evenly through the month</p>
+  </div>
+  <div class="v vBills" data-v="budgets">
+    <div class="hd" id="billHd"><h2>Regular bills</h2><button class="btn" id="addBill">Add bill</button></div>
+    <div id="bills"></div>
+  </div>
+  <div class="v vWhere" data-v="trends"><div class="hd"><h2 id="whereH">Where it went</h2><span class="legend num" id="whereN"></span></div><div id="where"></div></div>
+  <div class="v vMonths" data-v="trends">
     <div class="hd"><h2>Last six months</h2><span class="legend"><span class="dot" style="background:var(--dusk)"></span>Income <span class="dot" style="background:var(--rose);margin-left:10px"></span>Spent · net on the right</span></div>
     <div class="trend" id="trend"></div>
   </div>
-  <div class="set" data-v="settings">
-    <div class="hd" style="margin:0"><h2>Settings and data</h2></div>
-    <div id="acct" hidden><label>Sync between devices</label><p id="acctTxt" style="margin:0 0 10px" aria-live="polite"></p><div class="btns"><button class="btn pri" id="signIn">Sign in or create account</button><button class="btn" id="syncNow">Sync now</button><button class="btn" id="signOut">Sign out</button></div></div>
-    <div><label>Your plan</label><p id="planTxt" style="margin:0 0 10px"></p><div class="btns"><button class="btn" id="planEdit">Income and savings</button><button class="btn" id="catEdit">Categories</button></div></div>
-    <div><label for="cur">Currency</label><select id="cur"></select></div>
-    <div><label>Backup</label><div class="btns"><button class="btn pri" id="backup">Save a backup</button><button class="btn" id="importBtn">Restore or import</button><input type="file" id="importFile" accept=".json,.csv,.txt,application/json,text/csv,text/plain" hidden></div></div>
+  <div class="v vSet set" data-v="settings">
+    <h2 class="dk">Settings</h2>
+    <section class="card" id="acct" hidden><h3>Sync between devices</h3><p id="acctTxt" aria-live="polite"></p><div class="btns"><button class="btn pri" id="signIn">Sign in or create account</button><button class="btn" id="syncNow">Sync now</button><button class="btn" id="signOut">Sign out</button></div></section>
+    <section class="card"><h3>Your plan</h3><p id="planTxt" style="margin:0"></p><div class="btns"><button class="btn" id="planEdit">Income and savings</button><button class="btn" id="catEdit">Categories</button></div>
+    <div style="margin-top:4px"><label for="cur">Currency</label><select id="cur"></select></div></section>
+    <section class="card"><h3>Backup and data</h3>
+    <div><div class="btns"><button class="btn pri" id="backup">Save a backup</button><button class="btn" id="importBtn">Restore or import</button><input type="file" id="importFile" accept=".json,.csv,.txt,application/json,text/csv,text/plain" hidden></div></div>
     <p class="soft" id="lastBk" style="margin:0"></p>
     <details id="pasteBox"><summary class="soft" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Paste a backup or CSV instead</summary>
       <textarea id="pasteTxt" aria-label="Paste backup or CSV text" placeholder="Date,Type,Category,Amount,Note"></textarea>
@@ -218,8 +228,9 @@ textarea{width:100%;min-height:140px;background:var(--well);color:var(--ink);bor
     <div class="btns"><button class="btn" id="csv">Copy all as CSV</button><button class="btn warn" id="erase">Erase all entries</button></div>
     <textarea id="csvBox" hidden aria-label="CSV export" readonly></textarea>
     <p class="soft" id="store" style="margin:0">Saved on this device only, and works without internet. Save a backup now and then, since uninstalling the app or clearing browser data deletes your entries.</p>
+    </section>
   </div>
-</div></section>
+</div></main>
 
 <style>
 dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:0;width:min(460px,calc(100vw - 32px))}
@@ -229,6 +240,12 @@ dialog h2{font-size:24px}
 label{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}
 .seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{min-height:44px;border:0;background:none;cursor:pointer}
+.seg3{grid-template-columns:repeat(3,1fr)}
+#fCat{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--well);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chips button:hover{border-color:var(--dusk)}
+.chips button[aria-pressed=true]{background:var(--ink);color:#1a0f1f;border-color:var(--ink);font-weight:600}
 .seg button[aria-pressed=true]{background:var(--rose);color:#1a0f1f;font-weight:600}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
@@ -242,10 +259,10 @@ label{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}
   <h2 id="txTitle">New entry</h2>
   <div class="seg" role="group" aria-label="Entry type"><button type="button" id="tE" aria-pressed="true">Expense</button><button type="button" id="tI" aria-pressed="false">Income</button></div>
   <div class="row2">
-    <div class="o1"><label for="fAmt">Amount</label><input id="fAmt" type="number" inputmode="decimal" step="0.01" min="0.01" required></div>
+    <div class="o1"><label for="fAmt">Amount</label><div class="amtbox"><span id="curSym" aria-hidden="true"></span><input id="fAmt" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0" required></div></div>
     <div class="o4"><label for="fDate">Date</label><input id="fDate" type="date" required></div>
   </div>
-  <div class="o2"><label for="fCat">Category</label><select id="fCat"></select><div class="chips ph" id="chips" role="group" aria-label="Category"></div><p class="ovr" id="catErr" role="alert" hidden>Pick a category</p></div>
+  <div class="o2"><label id="fCatL">Category</label><select id="fCat"></select><div class="chips" id="chips" role="group" aria-labelledby="fCatL"></div><p class="ovr" id="catErr" role="alert" hidden>Pick a category</p></div>
   <div class="o2" id="fBillBox" hidden><label for="fBill">Is this a regular bill?</label><select id="fBill"></select></div>
   <div class="o3"><label for="fNote">Note</label><input id="fNote" maxlength="120" placeholder="What was it for?"></div>
   <div class="acts"><button type="button" class="btn warn" id="fDel">Delete</button><span><button type="button" class="btn" id="fCancel">Cancel</button><button class="btn pri" type="submit">Save</button></span></div>
@@ -356,6 +373,40 @@ dialog form{grid-template-columns:minmax(0,1fr)}
 </style>
 
 <style>
+.views>[data-v]{display:none}
+body[data-tab=home] .views>[data-v~=home],body[data-tab=entries] .views>[data-v~=entries],body[data-tab=budgets] .views>[data-v~=budgets],body[data-tab=trends] .views>[data-v~=trends],body[data-tab=settings] .views>[data-v~=settings]{display:block}
+.views>.chartcol{flex-direction:column}
+body:is([data-tab=home],[data-tab=trends]) .views>.chartcol{display:flex}
+.dk{display:block}
+body:not([data-tab=home]) :is(#sampleNote,#planNote,#revNote,#installNote){display:none}
+body:not([data-tab=home]) .notes:not(:has(#warn:not([hidden]))){display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px}
+.card h3{margin:0;font:600 17px/1.3 Inter,sans-serif}
+.card p{margin:0}
+.wh{cursor:pointer}
+.amtbox{display:flex;align-items:center;gap:6px;background:var(--well);border:1px solid var(--line);border-radius:10px;padding-left:12px}
+.amtbox:focus-within{outline:2px solid var(--rose);outline-offset:2px}
+.amtbox span{color:var(--soft);flex:none}
+.amtbox input{border:0;background:none;padding-left:0;outline:0}
+#installNo{font-size:22px;line-height:1}
+@media(min-width:761px){
+  .views{display:grid;gap:36px clamp(24px,4vw,56px);grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}
+  .vPlanSeg{display:none!important}
+  body[data-tab=home] .vHero{grid-area:1/1}body[data-tab=home] .vChart{grid-area:1/2;align-self:stretch}
+  body[data-tab=home] .vDue{grid-area:2/1}body[data-tab=home] .vRecent{grid-area:2/2}
+  .vDue #dueBox{margin-top:0}.vDue #overBox:not(:first-child){margin-top:26px}
+  body[data-tab=entries] .views,body[data-tab=settings] .views{grid-template-columns:minmax(0,1fr)}
+  .vEntries,.vSet{width:min(100%,880px);justify-self:center}
+  .vSet{width:min(100%,720px)}
+  body[data-tab=budgets] .views{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #budHd,#billHd{margin-top:0}
+  body[data-tab=trends] .views{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  body[data-tab=trends] .vChart{grid-column:1/-1}body[data-tab=trends] .fig{min-height:300px}
+}
+@media(min-width:761px) and (max-width:1100px){
+  body[data-tab=budgets] .views{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  body[data-tab=budgets] .vBudgets{grid-area:1/1/span 2/2}body[data-tab=budgets] .vGoals{grid-area:1/2}body[data-tab=budgets] .vBills{grid-area:2/2}
+}
 .ph{display:none}
 .acts .lg{display:inline;margin:0}
 .ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
@@ -374,19 +425,27 @@ dialog form{grid-template-columns:minmax(0,1fr)}
   body:not([data-tab=settings]) #setT,body[data-tab=settings] .mnav,body[data-tab=settings] #goNow{display:none}
   .link{color:var(--rose);padding:0;margin:-8px 0}
 
-  section.band{padding-block:0!important}
-  .hero,.two{display:block}
-  [data-v]{padding-top:14px}
-  body:not([data-tab=home]) [data-v=home],body:not([data-tab=entries]) [data-v=entries],body:not([data-tab=budgets]) [data-v=budgets],body:not([data-tab=trends]) [data-v=trends],body:not([data-tab=settings]) [data-v=settings]{display:none}
+  main.band{padding-block:0!important}
+  .dnav,.lnav,.dk{display:none}
+  .views>[data-v]{padding-top:14px}
+  body[data-tab=home] .views>.chartcol{display:none}
+  .vRecent,.vDue>div{margin-top:26px}
+  .vDue{padding-top:0!important}
   .chartcol{margin:0 0 14px}
   .fig{min-height:220px}
-  [data-v=settings] .hd{display:none}
+  .vWhere{margin-bottom:24px}
+  .vPlanSeg{position:sticky;top:calc(56px + env(safe-area-inset-top,0px));z-index:4;background:var(--bg);padding-bottom:8px}
+  body[data-plan=goals] :is(.vBudgets,.vBills),body[data-plan=budgets] :is(.vGoals,.vBills),body[data-plan=bills] :is(.vGoals,.vBudgets){display:none!important}
+  .vPlanSeg+div,.vGoals,.vBudgets,.vBills{padding-top:6px!important}
+  #budHd,#billHd{margin-top:0}
+  .set{gap:12px}
+  .card{padding:16px}
+  #installNote{flex-wrap:nowrap}
 
   .notes{padding-block:8px 0;gap:8px}
   .note{flex-wrap:nowrap;padding:6px 6px 6px 14px;font-size:15px;line-height:1.35;min-height:48px}
   .note .btn{min-height:44px;padding:0 14px;flex:none}
   body:not([data-tab=home]) .notes{padding-block:0}
-  body:not([data-tab=home]) :is(#sampleNote,#planNote,#revNote,#installNote){display:none}
 
   .big{font-size:clamp(44px,15vw,60px);margin:2px 0 6px}
   #monthBar{margin-top:16px}
@@ -402,7 +461,6 @@ dialog form{grid-template-columns:minmax(0,1fr)}
   #oDlg .acts span .btn{justify-self:start}
   #lDel,#gDel{justify-self:start}
   #lDate,#gBy{-webkit-appearance:none;appearance:none}
-  #overBox,#overBox+.ph{margin-top:26px}
   .hd{margin-bottom:6px}
   h2{font-size:20px}
 
@@ -429,13 +487,10 @@ dialog form{grid-template-columns:minmax(0,1fr)}
   .acts span .btn{grid-area:1/1;position:sticky;top:8px;z-index:2;align-self:center;justify-self:end}
   .acts span .btn:not(.pri){justify-self:start;background:none;border-color:transparent;padding:0 8px;margin-left:-8px}
   .o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}#fDel{order:5;margin-top:10px}
-  #fAmt{height:68px;font:300 40px "Inter Tight",Inter,sans-serif;text-align:center;appearance:textfield;-moz-appearance:textfield}
+  #fAmt{height:68px;font:300 40px "Inter Tight",Inter,sans-serif;appearance:textfield;-moz-appearance:textfield}
+  .amtbox{padding-left:16px}.amtbox span{font:300 32px "Inter Tight",Inter,sans-serif}
   #fAmt::-webkit-inner-spin-button{appearance:none}
   #fDate{-webkit-appearance:none;appearance:none}
-  #fCat{display:none}
-  .chips{display:flex;flex-wrap:wrap;gap:8px}
-  .chips button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--well);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .chips button[aria-pressed=true]{background:var(--ink);color:#1a0f1f;border-color:var(--ink);font-weight:600}
   .blist{max-height:none;overflow:visible}
   .brow{grid-template-columns:minmax(0,1fr) 7em 44px}
 }
@@ -504,7 +559,7 @@ let view=curYM,q='',filt='all',warnMsg='';
 
 /* ---------- phone tabs (the laptop layout ignores them) ---------- */
 const phone=matchMedia('(max-width:760px)');
-function go(tab){document.body.dataset.tab=tab;document.querySelectorAll('.tabs [data-tab],#gear').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)}
+function go(tab){document.body.dataset.tab=tab;document.querySelectorAll('.tabs [data-tab],.dnav [data-tab],#gear').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)}
 function showEntries(f){q='';$('#q').value='';filt=f;fillFilt();renderList(stats(view));go('entries')}
 document.querySelectorAll('button[data-tab]').forEach(b=>b.onclick=()=>{if(warnMsg&&!warnMsg.startsWith('Couldn')){warnMsg='';render()}b.dataset.tab==='entries'?showEntries('all'):go(b.dataset.tab)});
 phone.addEventListener('change',()=>render());
@@ -604,7 +659,7 @@ function render(){
   else if(past)h=left>=0?`Finished ${fmt(left)} under budget`:`Finished ${fmt(-left)} over budget`;
   else h=st.sp?`${fmt(st.sp)} already planned`:'Nothing spent yet';
   $('#chartH').textContent=h;
-  renderEnv(st,isCur&&B?day/n:null);renderList(st);renderRecent(st);renderBills();renderGoals();renderTrend();draw();
+  renderEnv(st,isCur&&B?day/n:null);renderList(st);renderRecent(st);renderBills();renderGoals();renderWhere(st);renderTrend();draw();
   $('#revBtn').hidden=!past||!st.tx.length;
   const pv=addMonths(curYM,-1),pe=dayAt(pv,daysIn(pv));$('#revNote').hidden=state.sample||state.rev>=pe||!stats(pv).tx.length;$('#revNoteT').textContent=`Your ${mLabel(pv)} review is ready`;
   $('#sampleNote').hidden=!state.sample;$('#planNote').hidden=state.sample||state.asked||!!planFor(curYM);$('#notes').hidden=quiet();
@@ -676,6 +731,10 @@ function renderList(st){
   $('#list').innerHTML=out;
 }
 
+// Spending by category for the month shown, largest first. Spending from a goal is left out, as in the totals.
+function renderWhere(st){const rows=Object.entries(st.by).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]),mx=rows.length?rows[0][1]:1;
+  $('#whereH').textContent='Where it went in '+(state.start>1?mLabel(view):MN[+view.slice(5)-1]);$('#whereN').textContent=st.sp?fmt(st.sp)+' spent':'';
+  $('#where').innerHTML=rows.map(([k,v])=>`<div class="env wh" data-k="${esc(k)}" role="button" tabindex="0"><div class="r"><span><span class="dot" style="background:${colOf(k)}"></span>${esc(k)}</span><span class="num">${esc(fmt(v))} <span class="soft">${Math.round(v/st.sp*100)}%</span></span></div><div class="track"><div class="fill" style="width:${(v/mx*100).toFixed(1)}%;background:${colOf(k)}"></div></div></div>`).join('')||'<p class="empty">No spending yet this month.</p>'}
 function renderTrend(){
   const data=[];for(let k=5;k>=0;k--){const ym=addMonths(view,-k);data.push({ym,...stats(ym)})}
   const mx=Math.max(1,...data.map(d=>Math.max(d.inc,d.sp)));
@@ -772,19 +831,20 @@ $('#pasteGo').onclick=()=>doImport($('#pasteTxt').value);
 let deferred=null;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-function showInstall(){const n=$('#installNote');if(standalone()||location.protocol==='file:'){n.hidden=true;return}
+function showInstall(){const n=$('#installNote');let no;try{no=localStorage.getItem('money-manager-noinstall')}catch(e){}if(no||standalone()||location.protocol==='file:'){n.hidden=true;return}
   if(deferred){$('#installTxt').textContent=phone.matches?'Install to use offline':'Install this app to use it without internet.';$('#installBtn').hidden=false;n.hidden=false}
   else if(isIOS){$('#installTxt').textContent='To use it without internet, tap the Share button in Safari, then Add to Home Screen.';$('#installBtn').hidden=true;n.hidden=false}
   else n.hidden=true;$('#notes').hidden=n.hidden&&quiet()}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;showInstall()});
 window.addEventListener('appinstalled',()=>{deferred=null;showInstall();toast('Installed. It now works offline.')});
+$('#installNo').onclick=()=>{try{localStorage.setItem('money-manager-noinstall','1')}catch(e){}showInstall();$('#notes').hidden=quiet()&&$('#installNote').hidden};
 $('#installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;showInstall()};
 if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker&&navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* ---------- entry dialog ---------- */
 let editId=null,ttype='e';
 const setType=t=>{ttype=t;$('#tE').setAttribute('aria-pressed',t==='e');$('#tI').setAttribute('aria-pressed',t==='i')};
-function fillCats(sel){const list=ttype==='e'?state.cats.map(c=>c.k):state.incs.slice();if(sel&&!list.includes(sel))list.push(sel);if(!list.length)list.push('Other');$('#fCat').innerHTML=list.map(k=>`<option${k===sel?' selected':''}>${esc(k)}</option>`).join('');if(phone.matches&&!sel)$('#fCat').selectedIndex=-1;drawChips();fillBill()}
+function fillCats(sel){const list=ttype==='e'?state.cats.map(c=>c.k):state.incs.slice();if(sel&&!list.includes(sel))list.push(sel);if(!list.length)list.push('Other');$('#fCat').innerHTML=list.map(k=>`<option${k===sel?' selected':''}>${esc(k)}</option>`).join('');if(!sel)$('#fCat').selectedIndex=-1;drawChips();fillBill()}
 // Offer to tie an expense to a regular bill, so the bill isn't counted twice.
 let pay=null,fromGoal='',billTouched=false;
 function fillBill(){const c=$('#fCat').value,a=+$('#fAmt').value,list=ttype==='e'&&!fromGoal?state.bills.filter(b=>b.c===c||pay&&pay.b===b.id):[],s=$('#fBill'),was=s.value;
@@ -795,7 +855,8 @@ function drawChips(){const s=$('#fCat');$('#catErr').hidden=true;$('#chips').inn
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;$('#fCat').selectedIndex=+b.dataset.i;$('#catErr').hidden=true;for(const x of $('#chips').children)x.setAttribute('aria-pressed',x===b);fillBill()});
 function openBillPay(b,due){openTx(null);pay={b:b.id,bd:due};setType('e');$('#fAmt').value=b.a;$('#fDate').value=todayStr;$('#fNote').value=b.n;fillCats(b.c);$('#txTitle').textContent='Pay bill';$('#fDel').hidden=false;$('#fDel').textContent='Skip this time'}
 function openGoalSpend(g){openTx(null);fromGoal=g.id;$('#fDate').value=todayStr;$('#fNote').value=g.n;$('#txTitle').textContent='Spend from goal';$('#txForm .seg').hidden=true;fillBill()}
-function openTx(t){editId=t?t.id:null;fromGoal=t&&t.g||'';$('#txForm .seg').hidden=!!fromGoal;pay=t&&t.b&&isDay(t.bd)?{b:t.b,bd:t.bd}:null;billTouched=false;$('#fDel').textContent='Delete';setType(t?t.t:'e');$('#fAmt').value=t?t.a:'';$('#fDate').value=t?t.d:(view===curYM?todayStr:dayAt(view,1));fillCats(t?t.c:null);$('#fNote').value=t?t.n||'':'';$('#fDel').hidden=!t;$('#txTitle').textContent=t?'Edit entry':'New entry';$('#txDlg').showModal();if(!phone.matches)setTimeout(()=>$('#fAmt').focus(),30);else if(!t)$('#fAmt').focus()/* same tap, so iPhone opens the keypad */}
+const curSym=()=>{try{return new Intl.NumberFormat(CURS[state.cur]||'en-US',{style:'currency',currency:state.cur}).formatToParts(0).find(x=>x.type==='currency').value}catch(e){return state.cur}};
+function openTx(t){$('#curSym').textContent=curSym();editId=t?t.id:null;fromGoal=t&&t.g||'';$('#txForm .seg').hidden=!!fromGoal;pay=t&&t.b&&isDay(t.bd)?{b:t.b,bd:t.bd}:null;billTouched=false;$('#fDel').textContent='Delete';setType(t?t.t:'e');$('#fAmt').value=t?t.a:'';$('#fDate').value=t?t.d:(view===curYM?todayStr:dayAt(view,1));fillCats(t?t.c:null);$('#fNote').value=t?t.n||'':'';$('#fDel').hidden=!t;$('#txTitle').textContent=t?'Edit entry':'New entry';$('#txDlg').showModal();if(!phone.matches)setTimeout(()=>$('#fAmt').focus(),30);else if(!t)$('#fAmt').focus()/* same tap, so iPhone opens the keypad */}
 $('#tE').onclick=()=>{setType('e');fillCats()};$('#tI').onclick=()=>{setType('i');fillCats()};
 $('#fCancel').onclick=()=>$('#txDlg').close();
 $('#fAmt').oninput=()=>{$('#fAmt').setCustomValidity('');fillBill()};
@@ -1069,7 +1130,7 @@ $('#prev').onclick=()=>{view=addMonths(view,-1);render()};
 $('#next').onclick=()=>{view=addMonths(view,1);render()};
 $('#goNow').onclick=()=>{view=curYM;render()};
 for(const id of ['#list','#recent'])$(id).addEventListener('click',e=>{const b=e.target.closest('.tx');if(b){const t=state.txns.find(x=>x.id===b.dataset.id);if(t)openTx(t)}});
-for(const id of ['#env','#overList']){const open=e=>{const r=e.target.closest('[data-k]');if(r){e.preventDefault();showEntries('c:'+r.dataset.k)}};$(id).addEventListener('click',open);$(id).addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')open(e)})}
+for(const id of ['#env','#overList','#where']){const open=e=>{const r=e.target.closest('[data-k]');if(r){e.preventDefault();showEntries('c:'+r.dataset.k)}};$(id).addEventListener('click',open);$(id).addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')open(e)})}
 $('#trend').addEventListener('click',e=>{const r=e.target.closest('[data-ym]');if(r){view=r.dataset.ym;render()}});
 $('#trend').addEventListener('keydown',e=>{const r=e.target.closest('[data-ym]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();view=r.dataset.ym;render()}});
 $('#q').addEventListener('input',e=>{q=e.target.value;renderList(stats(view))});
@@ -1085,12 +1146,15 @@ $('#erase').onclick=()=>{const b=$('#erase');if(Date.now()-armed>4000){armed=Dat
 $('#csv').onclick=async()=>{const qq=v=>'"'+String(v).replace(/"/g,'""')+'"';
   const rows=[['Date','Type','Category','Amount','Note'],...state.txns.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(t=>[t.d,t.t==='i'?'Income':'Expense',t.c,t.a,t.n||''])].map(r=>r.map(qq).join(',')).join('\n');
   try{await navigator.clipboard.writeText(rows);toast('CSV copied — paste it into any spreadsheet')}catch(e){const box=$('#csvBox');box.value=rows;box.hidden=false;box.focus();box.select();toast('Copy was blocked, so the CSV is shown below to copy by hand')}};
-document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea')||document.querySelector('dialog[open]'))return;if(e.key==='n'){e.preventDefault();openTx(null)}else if(e.key==='ArrowLeft')$('#prev').click();else if(e.key==='ArrowRight')$('#next').click()});
+document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.target.closest&&e.target.closest('input,select,textarea,[contenteditable]')||document.querySelector('dialog[open]'))return;if(e.key==='n'){e.preventDefault();openTx(null)}else if(e.key==='ArrowLeft')$('#prev').click();else if(e.key==='ArrowRight')$('#next').click()});
 
 // Left open past midnight: start again so "today" and the month are right.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&new Date().toDateString()!==today.toDateString()&&!document.querySelector('dialog[open]'))location.reload()});
 
-loadLocal();known=snap();fillFilt();go('home');render();sync();
+loadLocal();known=snap();fillFilt();
+document.body.dataset.plan='budgets';const planSeg=()=>{for(const b of $('#planSeg').children)b.setAttribute('aria-pressed',b.dataset.p===document.body.dataset.plan)};planSeg();
+$('#planSeg').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){document.body.dataset.plan=b.dataset.p;planSeg()}});
+go('home');render();sync();
 // First visit: offer setup once. After that the example stays until it's replaced.
 try{if(state.sample&&!localStorage.getItem(SEEN)){localStorage.setItem(SEEN,'1');openSetup([0,1,2,3])}}catch(e){}
 }

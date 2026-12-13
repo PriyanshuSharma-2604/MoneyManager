@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://ibgfjmqgturbvbmtfudo.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1a0f1f">
+<meta name="theme-color" content="#150c1a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -24,7 +24,7 @@
    COLOUR plum-black ground, white ink, rose for spending and overruns, dusk for budgets and income
    TYPE Inter Tight 300 very large for figures + Inter for everything else
    LAYOUT laptop: big left-to-spend figure left, pace chart right, envelopes beside the statement; phone: one job per tab (home, entries, budgets, trends), settings behind the gear */
-:root{color-scheme:dark;--bg:#1a0f1f;--panel:#24172c;--line:#3d2c47;--ink:#fff;--soft:#c9bad3;--rose:#ff8fa3;--dusk:#8f7aa8;--well:#140b18}
+:root{color-scheme:dark;--bg:#150c1a;--panel:#211428;--raise:#2a1b33;--line:#38283f;--hair:rgba(255,255,255,.07);--ink:#fff;--soft:#c3b3cf;--rose:#ff8fa3;--dusk:#9a86b6;--good:#7fd1ae;--warn:#f2c48d;--well:#110916;--r:16px}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
@@ -172,7 +172,7 @@ textarea{width:100%;min-height:140px;background:var(--well);color:var(--ink);bor
     <div class="soft" id="leftLbl">Left to spend this month</div>
     <div class="big num" id="left">—</div>
     <div class="soft" id="leftSub"></div>
-    <div class="track ph" id="monthBar"><div class="fill" id="monthFill"></div></div>
+    <div class="track" id="monthBar"><div class="fill" id="monthFill"></div><div class="pace" id="monthPace" hidden title="Today"></div></div>
     <div class="figs" id="figs"></div>
     <button class="btn" id="revBtn" hidden>See month review</button>
   </div>
@@ -504,6 +504,102 @@ body:not([data-tab=home]) .notes:not(:has(#warn:not([hidden]))){display:none}
   <button data-tab="trends"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V6M17 16V9"/></svg>Trends</button>
 </nav>
 
+<style>
+/* ---------- visual layer: lamplit ledger ----------
+   Type: display figure, 20px titles, 15-16px body, 12px small-caps labels.
+   Colour: rose only for overspending and the main action, green for good news, amber for "nearly out". */
+body{background:radial-gradient(120% 60% at 0% 0%,#1f1127 0%,var(--bg) 55%) fixed;-webkit-font-smoothing:antialiased}
+h2{font-size:20px;font-weight:500;letter-spacing:-.01em}
+.soft,label{color:var(--soft)}
+.good{color:var(--good)}
+.btn{border-radius:12px;border:1px solid transparent;background:rgba(255,255,255,.06);transition:background .15s,transform .1s}
+.btn:hover{border-color:transparent;background:rgba(255,255,255,.1)}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--rose);border-color:var(--rose);box-shadow:0 6px 18px -8px rgba(255,143,163,.7)}
+.btn.pri:hover{background:#ffa3b4}
+.btn.warn{background:none;border-color:rgba(255,143,163,.45)}
+.hd .btn:not(.pri),.link{min-height:40px;padding:0 14px;font-size:15px}
+input,select,textarea{border-color:var(--hair);border-radius:12px}
+input:focus,select:focus{border-color:var(--dusk)}
+
+header{background:rgba(21,12,26,.78);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom-color:var(--hair)}
+.mnav .btn{background:none}.mnav .btn:hover{background:rgba(255,255,255,.08)}
+.mnav h1{font-weight:500;letter-spacing:-.025em}
+.dnav button[aria-current]{background:rgba(255,255,255,.08);box-shadow:none;color:var(--ink)}
+.dnav button[aria-current]::after{content:"";display:block;height:2px;border-radius:2px;background:var(--rose);margin:-2px 10px 0;transform:translateY(10px)}
+
+.note{background:rgba(255,255,255,.04);border-color:var(--hair);border-radius:var(--r)}
+.note.bad{border-color:var(--rose)}
+
+/* The figure that matters, lit like a lamp on the desk */
+.vHero{position:relative;border-radius:24px;padding:22px;background:radial-gradient(130% 90% at 0% 0%,rgba(255,143,163,.16),transparent 55%),linear-gradient(160deg,#2b1934,#1c1023 70%);border:1px solid var(--hair);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 24px 48px -32px rgba(0,0,0,.8)}
+#leftLbl,.figs span,.chg small,.day,.legend,#listN{letter-spacing:.01em}
+#leftLbl{font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:600;color:var(--soft)}
+.figs span{font-size:13px;color:var(--soft)}
+.big{font-weight:300;letter-spacing:-.045em;line-height:1}
+#leftSub{font-size:15px}
+#monthBar{height:8px;background:rgba(255,255,255,.08);margin-top:18px}
+#monthBar .fill{background:linear-gradient(90deg,var(--dusk),#c7b3e6)}
+#monthBar .fill.over{background:var(--rose)}
+#monthPace{top:-5px;bottom:-5px;width:2px;background:#fff;border-radius:2px;box-shadow:0 0 0 3px rgba(21,12,26,.6)}
+.figs{border-top-color:var(--hair);margin-top:20px}
+.figs b{font-weight:500;font-size:20px;letter-spacing:-.01em;margin-top:2px}
+#revBtn{width:100%}
+
+/* rows */
+.av{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;margin-right:10px;font:600 14px/1 Inter,sans-serif;color:var(--c);background:color-mix(in srgb,var(--c) 24%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 30%,transparent);flex:none}
+.av.in{border-radius:50%}
+.tx{border-bottom-color:var(--hair);border-radius:12px;padding-inline:6px}
+.tx:hover{background:rgba(255,255,255,.04)}
+.tx .amt{font-weight:600}
+.tx .amt.in{color:var(--good)}
+.day{color:var(--soft);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;border-bottom-color:var(--hair)}
+.day .num{text-transform:none;letter-spacing:0;font-weight:500}
+.env,.goal,.chg,.tr,.ghist{border-top-color:var(--hair)}
+.track{background:rgba(255,255,255,.07)}
+.fill{background:var(--dusk)}
+.fill.warn{background:var(--warn)}
+.env[data-k]:hover .r>span:first-child,.goal:hover .r>span:first-child{color:var(--rose)}
+.goal small.good{color:var(--good)}
+.dot{width:9px;height:9px}
+
+/* sections arrive gently */
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.views>[data-v]{animation:rise .28s ease-out both}
+
+dialog{border-radius:22px;border-color:var(--hair);background:linear-gradient(180deg,#26182e,#1e1225);box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
+dialog::backdrop{background:rgba(8,3,11,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.seg{border-color:var(--hair);border-radius:12px;background:rgba(255,255,255,.04);padding:3px;gap:3px}
+.seg button{border-radius:9px;min-height:40px}
+.chips button,.pick button{border-color:var(--hair);background:rgba(255,255,255,.04)}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.02));border-color:var(--hair);border-radius:20px}
+.toast{border-radius:14px;box-shadow:0 12px 32px -8px rgba(0,0,0,.6)}
+
+/* laptop: each part of a section is its own lit surface */
+@media(min-width:761px){
+  .vChart,.vDue>div,.vRecent,.vEntries,.vGoals,.vBudgets,.vBills,.vWhere,.vMonths{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015));border:1px solid var(--hair);border-radius:24px;padding:22px 24px}
+  .vHero{padding:28px 30px}
+  .vDue>div+div{margin-top:24px}
+  .big{font-size:clamp(56px,6.4vw,96px)}
+  body[data-tab=home] .views{row-gap:24px}
+  .fig{min-height:300px}
+  .day{position:sticky;top:71px;background:#1d1124;z-index:1}
+}
+/* phone */
+@media(max-width:760px){
+  .vHero{margin-top:12px;padding:20px 18px}
+  .big{font-size:clamp(46px,15vw,62px);margin:6px 0 8px}
+  .figs{margin-top:16px;padding-top:2px}
+  .tabs{background:rgba(33,20,40,.82);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border-top-color:var(--hair)}
+  .tabs button[aria-current] .ic{color:var(--rose)}
+  .tabs .plus{width:54px;height:54px;min-height:54px;border-radius:50%;box-shadow:0 8px 22px -6px rgba(255,143,163,.75)}
+  .tx{border-bottom-color:transparent}
+  .day{position:sticky;top:calc(56px + env(safe-area-inset-top,0px));background:var(--bg);z-index:2}
+  .vPlanSeg{background:rgba(21,12,26,.92)}
+  dialog{border-radius:0;background:var(--panel)}
+  .env:first-child,.goal:first-child{border-top:0}
+}
+</style>
 <div class="toast" id="toast" hidden role="status"><span id="toastMsg"></span><button id="toastUndo" hidden>Undo</button></div>
 
 <script>
@@ -526,7 +622,8 @@ const mLabel=ym=>{if(state.start>1)return short(dayAt(ym,1))+' – '+short(dayAt
 const dLabel=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:y===today.getFullYear()?undefined:'numeric'})};
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const CURS={INR:'en-IN',USD:'en-US',EUR:'en-IE',GBP:'en-GB',AED:'en-AE',SGD:'en-SG',AUD:'en-AU',CAD:'en-CA',JPY:'ja-JP'};
-const COLS=['#ff8fa3','#8f7aa8','#f7c6d0','#c7b3e6','#b07a9a','#ffb59e','#7d6a9e','#e6d9ee','#d68aa8','#a99bc4'];
+// Category colours stay clear of rose, which means overspending.
+const COLS=['#a78bfa','#5fc4b0','#7fa8f0','#d7a6e8','#9bd07f','#e0b07a','#6cc3e0','#c39bd3','#8e9cf0','#b5c97a'];
 const INC=['Salary','Freelance','Interest','Gift','Other income'];
 const DEF=[['Rent',22000],['Groceries',9000],['Eating out',5000],['Transport',4000],['Bills',4500],['Shopping',6000],['Health',2000],['Fun',3500],['Other',2000]].map(([k,b])=>({k,b}));
 const MORE=['EMI','Fuel','Subscriptions','Insurance','Education','Children','Family','Travel','Pets'],MOREI=['Pocket money','Business','Rent received','Pension'];
@@ -651,6 +748,7 @@ function render(){
   $('#figs').innerHTML=[['Income',fmt(st.inc),''],['Spent',fmt(st.sp),''],['Saved',fmt(saved),rate===null?'':rate+'%']].map(([a,b,c])=>`<div><span class="soft">${a}</span><b class="num${a==='Saved'&&saved<0?' neg':''}">${esc(b)}<i>${esc(c)}</i></b></div>`).join('');
   $('#figs').classList.toggle('four',!!pl&&!past);
   if(pl)renderPlan(pl,st,past,isCur?n-day+1:n);
+  $('#monthPace').hidden=!isCur;$('#monthPace').style.left=(day/n*100).toFixed(1)+'%';
   let h;
   if(pl){const diff=pl.day-pl.room*day/n,f=v=>fmt(Math.round(v));
     h=pl.room<=0?'Bills and savings use all your income':isCur?Math.abs(diff)<1?'Everyday spending is right on pace':`Everyday spending is ${f(Math.abs(diff))} ${diff>0?'ahead of':'under'} pace`:past?`Everyday spending finished ${f(Math.abs(pl.safe))} ${pl.safe>=0?'under':'over'} the safe amount`:pl.day?`${f(pl.day)} already planned`:'Nothing spent yet'}
@@ -694,11 +792,11 @@ function renderBills(){
   const p=planFor(curYM);$('#planTxt').textContent=(p?`${fmt(p.inc)} a month, saving ${p.pct?p.save+'%':fmt(p.save)}.`:'No income or savings target set.')+` Your month starts on day ${state.start}.`}
 
 function renderGoals(){const{out,need,target}=goalPlan(),e=$('#goalSum');
-  $('#goals').innerHTML=state.goals.slice().sort(byDate).map(g=>{const x=out.get(g.id),v=goalIn(g);return`<button class="goal" data-goal="${esc(g.id)}"><span class="r"><span>${esc(g.n)}</span><span class="num">${esc(fmt(v))} <span class="soft">of ${esc(fmt(g.a))}</span></span></span><div class="track"><div class="fill" style="width:${Math.min(100,v/g.a*100).toFixed(1)}%"></div></div><small${x.bad?' class="neg"':''}>${esc(x.txt)}</small></button>`}).join('')||'<p class="empty" style="padding:6px 4px">Saving for something? Add it here to see how much to set aside each month.</p>';
+  $('#goals').innerHTML=state.goals.slice().sort(byDate).map(g=>{const x=out.get(g.id),v=goalIn(g);return`<button class="goal" data-goal="${esc(g.id)}"><span class="r"><span>${esc(g.n)}</span><span class="num">${esc(fmt(v))} <span class="soft">of ${esc(fmt(g.a))}</span></span></span><div class="track"><div class="fill" style="width:${Math.min(100,v/g.a*100).toFixed(1)}%"></div></div><small class="${x.bad?'neg':/^(On track|Reached)/.test(x.txt)?'good':''}">${esc(x.txt)}${v<g.a?` · ${Math.floor(v/g.a*100)}%`:''}</small></button>`}).join('')||'<p class="empty" style="padding:6px 4px">Saving for something? Add it here to see how much to set aside each month.</p>';
   const gap=target===null?0:Math.ceil(need-target-.001);e.hidden=gap<1;e.textContent=gap<1?'':`Together your goals need ${fmt(Math.ceil(need-.001))} a month, ${fmt(gap)} more than your savings target. Raise the target or choose a later date.`}
 
 function envRow(k,b,sp){const over=sp>b,msg=!b?`${fmt(sp)} <span class="soft">no budget</span>`:over?`<span class="neg">${fmt(sp-b)} over</span>`:sp===b?'<span class="soft">All spent</span>':`${fmt(b-sp)} <span class="soft">left of ${fmt(b)}</span>`;
-  return`<div class="env" data-k="${esc(k)}" role="button" tabindex="0"><div class="r"><span><span class="dot" style="background:${colOf(k)}"></span>${esc(k)}</span><span class="num">${msg}</span></div><div class="track"><div class="fill${over?' over':''}" style="width:${(b?Math.min(100,sp/b*100):100).toFixed(1)}%"></div></div></div>`}
+  return`<div class="env" data-k="${esc(k)}" role="button" tabindex="0"><div class="r"><span><span class="dot" style="background:${colOf(k)}"></span>${esc(k)}</span><span class="num">${msg}</span></div><div class="track"><div class="fill${over?' over':b&&sp/b>=.9?' warn':''}" style="width:${(b?Math.min(100,sp/b*100):100).toFixed(1)}%"></div></div></div>`}
 function renderRecent(st){
   const over=state.cats.filter(c=>+c.b>0&&(st.by[c.k]||0)>+c.b).sort((a,b)=>(st.by[b.k]-b.b)-(st.by[a.k]-a.b)).slice(0,3);
   $('#overBox').hidden=!over.length;$('#overList').innerHTML=over.map(c=>envRow(c.k,+c.b,st.by[c.k])).join('');
@@ -709,13 +807,14 @@ function renderEnv(st,frac){
   const rows=state.cats.map(c=>[c.k,+c.b||0]);
   for(const k of Object.keys(st.by))if(!state.cats.some(c=>c.k===k))rows.push([k,0]);
   const html=rows.map(([k,b])=>{const sp=st.by[k]||0;if(!b&&!sp)return'';if(phone.matches)return envRow(k,b,sp);const over=sp>b,p=b?Math.min(100,sp/b*100):100;
-    return`<div class="env"><div class="r"><span><span class="dot" style="background:${colOf(k)}"></span>${esc(k)}</span><span class="num">${esc(fmt(sp))} <span class="soft">of ${esc(fmt(b))}</span></span></div><div class="track"><div class="fill${over?' over':''}" style="width:${p.toFixed(1)}%"></div>${frac!=null&&b?`<div class="pace" style="left:${(frac*100).toFixed(1)}%"></div>`:''}</div>${over?`<div class="ovr num">${esc(fmt(sp-b))} over</div>`:''}</div>`}).join('');
+    return`<div class="env"><div class="r"><span><span class="dot" style="background:${colOf(k)}"></span>${esc(k)}</span><span class="num">${esc(fmt(sp))} <span class="soft">of ${esc(fmt(b))}</span></span></div><div class="track"><div class="fill${over?' over':p>=90&&b?' warn':''}" style="width:${p.toFixed(1)}%"></div>${frac!=null&&b?`<div class="pace" style="left:${(frac*100).toFixed(1)}%"></div>`:''}</div>${over?`<div class="ovr num">${esc(fmt(sp-b))} over</div>`:''}</div>`}).join('');
   $('#env').innerHTML=html||'<p class="empty">No budgets yet. Use Edit budgets to set a monthly limit for each category.</p>';
   $('#paceKey').hidden=frac==null;
 }
 
 const newest=(a,b)=>b.d.localeCompare(a.d)||(b.ts||0)-(a.ts||0);
-const txRow=(t,day)=>`<button class="tx" data-id="${esc(t.id)}"><span class="dot" style="background:${t.t==='i'?'#fff':colOf(t.c)}"></span><span>${esc(t.n||t.c)}<small>${esc((day?(t.n?t.c+' · ':'')+dLabel(t.d):t.c)+(t.g?' · from '+((state.goals.find(g=>g.id===t.g)||{}).n||'savings'):''))}</small></span><span class="num amt${t.t==='i'?' in':''}">${esc(t.t==='i'?fmt(t.a,true):fmt(t.a))}</span></button>`;
+const initial=k=>esc(([...String(k||'?')][0]||'?').toUpperCase());
+const txRow=(t,day)=>`<button class="tx" data-id="${esc(t.id)}"><span class="av${t.t==='i'?' in':''}" style="--c:${t.t==='i'?'var(--good)':colOf(t.c)}" aria-hidden="true">${t.t==='i'?'+':initial(t.c)}</span><span>${esc(t.n||t.c)}<small>${esc((day?(t.n?t.c+' · ':'')+dLabel(t.d):t.c)+(t.g?' · from '+((state.goals.find(g=>g.id===t.g)||{}).n||'savings'):''))}</small></span><span class="num amt${t.t==='i'?' in':''}">${esc(t.t==='i'?fmt(t.a,true):fmt(t.a))}</span></button>`;
 function renderList(st){
   const ql=q.trim().toLowerCase(),all=!!ql;
   let tx=(all?state.txns:st.tx).filter(t=>(filt==='all'||filt===t.t||filt==='c:'+t.c)&&(!ql||(t.n||'').toLowerCase().includes(ql)||t.c.toLowerCase().includes(ql)||String(t.a).includes(ql)));

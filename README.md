@@ -9,17 +9,37 @@ browser, works offline, and needs no account.
   app takes off your savings and regular bills first, then shows what's left and
   how much that is per day. It doesn't move any money.
 - **Regular bills:** add rent, subscriptions or yearly costs once. Yearly costs
-  are spread over the months before they're due. Bills due soon appear on the
-  home screen when you open the app; it doesn't send notifications.
+  are spread over the months before they're due. A bill due soon appears on
+  **Today** when you open the app, with a **Paid** button (you can undo it).
+  Bills don't send notifications.
 - **Savings goals:** set an amount and a date to see how much to put aside each
   month, and whether your savings target covers it. Spending from a goal doesn't
   reduce what's safe to spend.
+- **Spending limits (optional):** set a limit for any category in **Plan** to
+  see whether it's on pace.
 - **Month review:** when a month ends, see what you saved, what changed and one
-  thing to try, then put the savings toward your goals.
+  thing to try, then put the savings toward your goals. Past reviews stay in
+  **Insights**.
 - **Your month:** start it on the day you're paid.
 - **Your categories:** choose your own spending categories and income types.
 
 Every part is optional, and you can change it later in Settings or Plan.
+
+The app opens empty. To look around first, choose **Try with sample data** on
+Today or in Settings. Setting up your own plan removes the samples.
+
+## Find your way around
+
+- **Today:** what's safe to spend, one notice when something needs you, and
+  recent entries. The gear opens **Settings**.
+- **Activity:** every entry for the month, with search and filters.
+- **+:** add an entry. **Add again** repeats a recent one in one tap.
+- **Plan:** how your income splits, bills, savings goals and spending limits.
+- **Insights:** spending against pace, where it went, the last six months and
+  month reviews.
+
+The app follows your device's light or dark setting. To choose one, open
+**Settings > Appearance**.
 
 ## Privacy
 
@@ -42,7 +62,7 @@ Every part is optional, and you can change it later in Settings or Plan.
 You need internet for this step only.
 
 - **Android (Chrome):** open the app's address and tap **Install app** in the
-  page, or use the menu > **Install app** / **Add to Home screen**.
+  Settings, or use the menu > **Install app** / **Add to Home screen**.
 - **iPhone (Safari):** open the address in Safari, then tap Share > **Add to
   Home Screen**.
 
@@ -59,6 +79,14 @@ Your password also unlocks your records, and **it can't be reset**. If you
 forget it, the synced copy can't be opened by you or anyone else, so keep
 saving backups. Use a long password you don't use anywhere else.
 
+## Daily reminder
+
+Once you're signed in, **Settings > Daily reminder** can remind you each day,
+at a time you pick, to add that day's entries. Choose **Email me**, **Notify
+this device**, or both. Turn on notifications on each phone or computer that
+should get them. On iPhone, notifications work only after you add the app to
+the Home Screen. Tapping the reminder opens a new entry.
+
 ## Keep your data safe
 
 - Without sync, each device has its own copy of its entries.
@@ -68,6 +96,8 @@ saving backups. Use a long password you don't use anywhere else.
 - To import a CSV, open **Paste a backup or CSV instead**. It needs `Date`
   (like `2026-12-01`) and `Amount` columns; `Type`, `Category` and `Note` are
   optional.
+- **Export CSV** in Settings saves your entries as a spreadsheet file. Sample
+  entries are left out.
 
 ## Host your own copy
 
@@ -96,10 +126,30 @@ Without these steps the app works as before, and the sync option stays hidden.
 5. After creating your own account, turn off **Allow new users to sign up** in
    **Authentication > Sign In / Providers**, so strangers can't use your
    project.
+
+### Set up daily reminders (optional)
+
+Needs sync set up first. Reminders run on Supabase's free plan. Email uses
+[Resend](https://resend.com)'s free plan. Without a domain of your own, Resend
+delivers only to the address you signed up to Resend with.
+
+1. Make the keys on your computer: `npx web-push generate-vapid-keys` gives a
+   public and private key. Also make a random `CRON_SECRET`, for example with
+   `openssl rand -base64 24`. Keep all three out of the repository.
+2. In `index.html`, set `VAPID` to the public key.
+3. In Supabase, open **Edge Functions > Deploy a new function > Via editor**.
+   Name it `daily-reminder` and paste
+   [`supabase/functions/daily-reminder/index.ts`](supabase/functions/daily-reminder/index.ts).
+   Deploy it, then in its **Details** turn off **Verify JWT**. The function
+   checks `CRON_SECRET` instead.
+4. In **Edge Functions > Secrets**, add `VAPID_PUBLIC_KEY`,
+   `VAPID_PRIVATE_KEY`, `CRON_SECRET`, `APP_URL` (your app's address) and
+   `RESEND_API_KEY` (from Resend > API Keys, with sending access).
+5. In **SQL Editor**, open [`supabase/reminders.sql`](supabase/reminders.sql).
+   Replace `YOUR-PROJECT-REF` and `YOUR-CRON-SECRET`, then run it.
 Phones pick up the new version when the app is next opened with internet.
 
 ## License
 
-The app is under the [MIT License](LICENSE). The bundled Inter and Inter Tight
-fonts are under the SIL Open Font License 1.1; see
-[Inter](fonts/OFL-Inter.txt) and [Inter Tight](fonts/OFL-InterTight.txt).
+The app is under the [MIT License](LICENSE). The bundled Inter font is under
+the SIL Open Font License 1.1; see [fonts/OFL-Inter.txt](fonts/OFL-Inter.txt).

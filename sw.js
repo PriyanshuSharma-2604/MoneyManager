@@ -1,7 +1,7 @@
 // Money Manager offline cache. Bump VERSION whenever any app file changes.
-const VERSION = 'money-v10';
+const VERSION = 'money-v12';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png',
-  'fonts/inter-latin-ext.woff2', 'fonts/inter-latin.woff2', 'fonts/inter-tight-latin-ext.woff2', 'fonts/inter-tight-latin.woff2'];
+  'fonts/inter-latin-ext.woff2', 'fonts/inter-latin.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -38,4 +38,23 @@ self.addEventListener('fetch', e => {
       return res;
     }).catch(() => hit)));
   }
+});
+
+// Daily reminder sent by the server. Tapping it opens the app ready to add an entry.
+self.addEventListener('push', e => {
+  let m = {};
+  try { m = e.data ? e.data.json() : {}; } catch (err) {}
+  e.waitUntil(self.registration.showNotification(m.title || 'Money Manager', {
+    body: m.body || 'Add today’s entries while you still remember them.',
+    icon: 'icon-192.png', badge: 'icon-192.png', tag: 'daily-reminder', data: { url: './?add=1' }
+  }));
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    const open = list.find(c => new URL(c.url).origin === self.location.origin);
+    if (open) { open.postMessage('add'); return open.focus(); }
+    return self.clients.openWindow(new URL('./?add=1', self.registration.scope).href);
+  }));
 });

@@ -63,10 +63,20 @@ async function vapid(endpoint) {
   const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, signKey, te.encode(body));
   return `vapid t=${body}.${b64u(sig)}, k=${env('VAPID_PUBLIC_KEY')}`;
 }
-// Returns 'ok', 'gone' (the browser unsubscribed; forget it) or 'failed'.
+// Push addresses come from the browser, but a signed-in person could save any address. Only the
+// real browser push services are contacted, so this server can't be made to call anywhere else.
+const PUSH_HOSTS = /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)$/;
+function pushable(endpoint) {
+  try {
+    const u = new URL(endpoint);
+    if (env('PUSH_ALLOW_HTTP')) return true; // local tests only
+    return u.protocol === 'https:' && !u.port && PUSH_HOSTS.test(u.hostname);
+  } catch { return false; }
+}
+// Returns 'ok', 'gone' (the browser unsubscribed, or the address isn't a push service; forget it) or 'failed'.
 async function push(sub, msg) {
   try {
-    if (!/^https:\/\//.test(sub.endpoint) && !env('PUSH_ALLOW_HTTP')) return 'gone';
+    if (!sub || typeof sub.endpoint !== 'string' || !pushable(sub.endpoint)) return 'gone';
     const r = await fetch(sub.endpoint, { method: 'POST', headers: { Authorization: await vapid(sub.endpoint), TTL: '43200', Urgency: 'normal', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream' }, body: await encrypt(sub, JSON.stringify(msg)) });
     return r.ok ? 'ok' : r.status === 404 || r.status === 410 ? 'gone' : 'failed';
   } catch { return 'failed'; }
@@ -111,10 +121,18 @@ export async function run(now = new Date()) {
   return out;
 }
 
+// Compares in constant time, so response timing can't reveal the secret a character at a time.
+function same(a, b) {
+  const x = te.encode(a), y = te.encode(b);
+  let d = x.length ^ y.length;
+  for (let i = 0; i < y.length; i++) d |= (x[i] ?? 0) ^ y[i];
+  return d === 0;
+}
+
 if (globalThis.Deno) {
   Deno.serve(async (req) => {
     const secret = env('CRON_SECRET');
-    if (!secret || req.headers.get('x-cron-secret') !== secret) return new Response('Not allowed', { status: 401 });
+    if (!secret || !same(req.headers.get('x-cron-secret') || '', secret)) return new Response('Not allowed', { status: 401 });
     try { return Response.json(await run()); }
     catch (e) { console.error(e); return new Response('Failed', { status: 500 }); }
   });

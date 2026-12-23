@@ -15,7 +15,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Money Manager</title>
-<script>try{var t=localStorage.getItem('money-manager-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>/* Never run inside another site's frame, where it could be used to trick taps. */if(window.top!==window.self){document.documentElement.style.display='none';throw new Error('framed')}try{var t=localStorage.getItem('money-manager-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
 @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
@@ -654,15 +654,17 @@ $('#back').onclick=()=>go(lastTab,true);
 phone.addEventListener('change',()=>render());
 
 /* ---------- cleaning data that comes from storage or a file ---------- */
-const money=v=>Math.max(0,Math.round((+v||0)*100)/100)||0;
+// No real entry is this large; anything bigger is a typo or a tampered file.
+const MAXA=1e12;
+const money=v=>Math.min(MAXA,Math.max(0,Math.round((+v||0)*100)/100)||0);
 const okStart=v=>Number.isInteger(v)&&v>=1&&v<=28?v:null;
 const okIncs=a=>Array.isArray(a)?[...new Set(a.filter(k=>typeof k==='string'&&k.trim()).map(k=>k.slice(0,30)))]:[];
-const okPlans=a=>Array.isArray(a)?a.filter(p=>p&&isDay(p.from)).map(p=>({from:p.from,inc:money(p.inc),save:money(p.save),pct:p.pct===true})).sort((x,y)=>x.from.localeCompare(y.from)):[];
+const okPlans=a=>Array.isArray(a)?a.filter(p=>p&&isDay(p.from)).map(p=>({from:p.from,inc:money(p.inc),save:p.pct===true?Math.min(100,money(p.save)):money(p.save),pct:p.pct===true})).sort((x,y)=>x.from.localeCompare(y.from)):[];
 const okBills=a=>Array.isArray(a)?a.filter(b=>b&&isDay(b.d)&&typeof b.n==='string'&&typeof b.c==='string'&&money(b.a)>0).map(b=>({id:String(b.id||nid()).slice(0,40),u:+b.u||0,n:b.n.slice(0,30),c:b.c.slice(0,30),a:money(b.a),ev:[1,3,6,12].includes(b.ev)?b.ev:1,d:b.d,s:isDay(b.s)?b.s:todayStr,sk:Array.isArray(b.sk)?b.sk.filter(isDay):[]})):[];
 const okGoals=a=>Array.isArray(a)?a.filter(g=>g&&typeof g.n==='string'&&money(g.a)>0).map(g=>({id:String(g.id||nid()).slice(0,40),u:+g.u||0,n:g.n.slice(0,30),a:money(g.a),have:money(g.have),by:isDay(g.by)?g.by:'',adds:Array.isArray(g.adds)?g.adds.filter(x=>x&&isDay(x.d)&&money(x.a)>0).map(x=>({id:String(x.id||nid()).slice(0,40),d:x.d,a:money(x.a),o:x.o===true})):[]})):[];
 const link=t=>t.g?{g:String(t.g).slice(0,40)}:t.b&&isDay(t.bd)?{b:String(t.b).slice(0,40),bd:t.bd}:{};
 
-const isTx=t=>t&&typeof t==='object'&&typeof t.d==='string'&&/^\d{4}-\d\d-\d\d$/.test(t.d)&&typeof t.a==='number'&&isFinite(t.a)&&typeof t.c==='string'&&(t.t==='e'||t.t==='i');
+const isTx=t=>t&&typeof t==='object'&&isDay(t.d)&&typeof t.a==='number'&&t.a>0&&t.a<=MAXA&&typeof t.c==='string'&&(t.t==='e'||t.t==='i');
 const clean=o=>JSON.parse(JSON.stringify(o));
 const total=()=>state.cats.reduce((s,c)=>s+(+c.b||0),0);
 const colOf=k=>{const i=state.cats.findIndex(c=>c.k===k);return i<0?'#8A847B':COLS[i%COLS.length]};
@@ -927,7 +929,7 @@ function commit(){markChanges();render();persist();queueSync()}
 function dropSample(){if(!state.sample)return;state.sample=false;state.txns=state.txns.filter(t=>!t.x).map(t=>{const{b,bd,g,...o}=t;return SBILLS.some(s=>s.id===b)||SGOALS.some(s=>s.id===g)?o:t});state.goals=state.goals.filter(g=>!SGOALS.some(s=>s.id===g.id));known=null;state.bills=state.bills.filter(b=>!SBILLS.some(s=>s.id===b.id));state.plans=[]}
 let lastBackup=null;
 function loadLocal(){let saved=null;try{saved=JSON.parse(localStorage.getItem(LK)||'null')}catch(e){}
-  if(saved&&Array.isArray(saved.txns)){state={cur:CURS[saved.cur]?saved.cur:'INR',cats:Array.isArray(saved.cats)?saved.cats.filter(c=>c&&typeof c.k==='string').map(c=>({k:c.k.slice(0,30),b:Math.max(0,+c.b||0)})):DEF.map(c=>({...c})),txns:saved.txns.filter(isTx),sample:saved.sample===true,start:okStart(saved.start)||1,incs:Array.isArray(saved.incs)?okIncs(saved.incs):INC.slice(),plans:okPlans(saved.plans),bills:okBills(saved.bills),goals:okGoals(saved.goals),rev:isDay(saved.rev)?saved.rev:'',del:okDel(saved.del),su:+saved.su||0,asked:saved.asked===true};curYM=view=ymOf(todayStr);lastBackup=saved.lastBackup||null}}
+  if(saved&&Array.isArray(saved.txns)){state={cur:CURS[saved.cur]?saved.cur:'INR',cats:Array.isArray(saved.cats)?saved.cats.filter(c=>c&&typeof c.k==='string').map(c=>({k:c.k.slice(0,30),b:money(c.b)})):DEF.map(c=>({...c})),txns:saved.txns.filter(isTx),sample:saved.sample===true,start:okStart(saved.start)||1,incs:Array.isArray(saved.incs)?okIncs(saved.incs):INC.slice(),plans:okPlans(saved.plans),bills:okBills(saved.bills),goals:okGoals(saved.goals),rev:isDay(saved.rev)?saved.rev:'',del:okDel(saved.del),su:+saved.su||0,asked:saved.asked===true};curYM=view=ymOf(todayStr);lastBackup=saved.lastBackup||null}}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
 /* ---------- backup and import ---------- */
@@ -950,11 +952,11 @@ function parseCSV(text){const rows=[];let row=[],f='',q=false;for(let i=0;i<text
   if(f||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()))}
 function readImport(text){text=String(text||'').replace(/^﻿/,'').trim();if(!text)throw new Error('empty');
   if(text[0]==='{'){const o=JSON.parse(text);if(!Array.isArray(o.txns))throw new Error('This file isn’t a Money backup.');
-    return{txns:o.txns.filter(isTx).map(t=>({id:String(t.id||nid()).slice(0,40),d:t.d,t:t.t,c:t.c.slice(0,30),a:Math.round(t.a*100)/100,n:String(t.n||'').slice(0,120),ts:+t.ts||0,...link(t)})),cats:Array.isArray(o.cats)?o.cats.filter(c=>c&&typeof c.k==='string').map(c=>({k:c.k.slice(0,30),b:Math.max(0,+c.b||0)})):null,cur:CURS[o.cur]?o.cur:null,start:okStart(o.start),incs:okIncs(o.incs),plans:okPlans(o.plans),bills:okBills(o.bills),goals:okGoals(o.goals)}}
+    return{txns:o.txns.filter(isTx).map(t=>({id:String(t.id||nid()).slice(0,40),d:t.d,t:t.t,c:t.c.slice(0,30),a:Math.round(t.a*100)/100,n:String(t.n||'').slice(0,120),ts:+t.ts||0,...link(t)})),cats:Array.isArray(o.cats)?o.cats.filter(c=>c&&typeof c.k==='string').map(c=>({k:c.k.slice(0,30),b:money(c.b)})):null,cur:CURS[o.cur]?o.cur:null,start:okStart(o.start),incs:okIncs(o.incs),plans:okPlans(o.plans),bills:okBills(o.bills),goals:okGoals(o.goals)}}
   const rows=parseCSV(text),h=rows[0].map(x=>x.trim().toLowerCase()),ix=k=>h.indexOf(k);
   if(ix('date')<0||ix('amount')<0)throw new Error('The CSV needs Date and Amount columns.');
   const out=[];for(const r of rows.slice(1)){const d=(r[ix('date')]||'').trim(),a=Math.abs(parseFloat(String(r[ix('amount')]||'').replace(/[^\d.\-]/g,'')));
-    if(!/^\d{4}-\d\d-\d\d$/.test(d)||!(a>0))continue;const ty=(r[ix('type')]||'').trim().toLowerCase().startsWith('inc')?'i':'e';
+    if(!isDay(d)||!(a>0&&a<=MAXA))continue;const ty=(r[ix('type')]||'').trim().toLowerCase().startsWith('inc')?'i':'e';
     out.push({id:nid(),d,t:ty,c:((r[ix('category')]||'').trim()||(ty==='i'?'Other income':'Other')).slice(0,30),a:Math.round(a*100)/100,n:String(r[ix('note')]||'').trim().slice(0,120),ts:0})}
   if(!out.length)throw new Error('No entries found. Dates must look like 2026-12-01.');return{txns:out,cats:null,cur:null}}
 function doImport(text){let got;try{got=readImport(text)}catch(e){toast('Import failed: '+(e&&e.message&&e.message!=='empty'?e.message:'nothing to import.'));return}
@@ -1010,7 +1012,7 @@ $('#fCancel').onclick=()=>$('#txDlg').close();
 $('#fAmt').oninput=()=>{$('#fAmt').setCustomValidity('');fillBill()};
 $('#txForm').addEventListener('submit',e=>{e.preventDefault();
   const a=Math.round(parseFloat($('#fAmt').value)*100)/100;
-  if(!(a>0)){$('#fAmt').setCustomValidity('Enter an amount above zero');$('#fAmt').reportValidity();return}
+  if(!(a>0&&a<=MAXA)){$('#fAmt').setCustomValidity(a>0?'That amount is too large':'Enter an amount above zero');$('#fAmt').reportValidity();return}
   if($('#fCat').selectedIndex<0){$('#catErr').hidden=false;document.activeElement.blur();$('#catErr').scrollIntoView({block:'nearest'});return}
   const fg=fromGoal&&state.goals.find(g=>g.id===fromGoal);
   if(fg){const old=state.txns.find(x=>x.id===editId),max=r2(goalIn(fg)-goalUsed(fg)+(old?old.a:0));if(a>max&&!(old&&a<=old.a)){$('#fAmt').setCustomValidity(`${fg.n} has ${fmt(Math.max(0,max))} in it`);$('#fAmt').reportValidity();return}}
@@ -1066,9 +1068,9 @@ let draft=[];
 function drawB(){$('#blist').innerHTML=draft.map((c,i)=>`<div class="brow"><label for="b${i}" style="margin:0;color:var(--ink)"><span class="dot" style="background:${COLS[i%COLS.length]}"></span>${esc(c.k)}</label><input id="b${i}" data-i="${i}" type="number" min="0" step="1" inputmode="numeric" value="${+c.b||0}"><button type="button" class="btn icon" data-rm="${i}" aria-label="Remove ${esc(c.k)}">×</button></div>`).join('');bTot()}
 const bTot=()=>{$('#bTot').textContent='Total limits: '+fmt(draft.reduce((s,c)=>s+(+c.b||0),0));const pl=budgetOf(curYM,stats(curYM)),over=pl?draft.reduce((s,c)=>s+(+c.b||0),0)-pl.room:0;if(over>=1)$('#bTot').textContent+='. That’s '+fmt(Math.round(over))+' more than you have after bills and saving.'};
 $('#editB').onclick=()=>{draft=state.cats.map(c=>({...c}));drawB();$('#bDlg').showModal()};
-$('#blist').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null){draft[i].b=Math.max(0,+e.target.value||0);bTot()}});
+$('#blist').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null){draft[i].b=money(e.target.value);bTot()}});
 $('#blist').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){draft.splice(+b.dataset.rm,1);drawB()}});
-$('#nAdd').onclick=()=>{const k=$('#nName').value.trim().slice(0,30);if(!k||draft.some(c=>c.k.toLowerCase()===k.toLowerCase())){$('#nName').focus();return}draft.push({k,b:Math.max(0,+$('#nAmt').value||0)});$('#nName').value='';$('#nAmt').value='';drawB()};
+$('#nAdd').onclick=()=>{const k=$('#nName').value.trim().slice(0,30);if(!k||draft.some(c=>c.k.toLowerCase()===k.toLowerCase())){$('#nName').focus();return}draft.push({k,b:money($('#nAmt').value)});$('#nName').value='';$('#nAmt').value='';drawB()};
 $('#nName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#nAdd').click()}});
 $('#bCancel').onclick=()=>$('#bDlg').close();
 $('#bForm').addEventListener('submit',e=>{e.preventDefault();state.cats=draft.map(c=>({k:c.k,b:+c.b||0}));$('#bDlg').close();commit();fillFilt();toast('Budgets saved')});
@@ -1154,7 +1156,7 @@ async function rest(path,o={}){await fresh();try{return await api(path,{...o,aut
 const byId=(a,b)=>a.id<b.id?-1:a.id>b.id?1:0,SYNCED=['txns','bills','goals','del','cur','start','cats','incs','plans','su','rev','asked'];
 function norm(p){p=p||{};return{txns:(Array.isArray(p.txns)?p.txns:[]).filter(t=>isTx(t)&&t.id).map(t=>({id:String(t.id).slice(0,40),u:+t.u||0,d:t.d,t:t.t,c:t.c.slice(0,30),a:r2(t.a),n:String(t.n||'').slice(0,120),ts:+t.ts||0,...link(t)})).sort(byId),
   bills:okBills(p.bills).sort(byId),goals:okGoals(p.goals).map(g=>({...g,adds:g.adds.sort(byId)})).sort(byId),del:okDel(p.del),cur:CURS[p.cur]?p.cur:'INR',start:okStart(p.start)||1,
-  cats:Array.isArray(p.cats)?p.cats.filter(c=>c&&typeof c.k==='string').map(c=>({k:c.k.slice(0,30),b:Math.max(0,+c.b||0)})):DEF.map(c=>({...c})),incs:Array.isArray(p.incs)?okIncs(p.incs):INC.slice(),plans:okPlans(p.plans),su:+p.su||0,rev:isDay(p.rev)?p.rev:'',asked:p.asked===true}}
+  cats:Array.isArray(p.cats)?p.cats.filter(c=>c&&typeof c.k==='string').map(c=>({k:c.k.slice(0,30),b:money(c.b)})):DEF.map(c=>({...c})),incs:Array.isArray(p.incs)?okIncs(p.incs):INC.slice(),plans:okPlans(p.plans),su:+p.su||0,rev:isDay(p.rev)?p.rev:'',asked:p.asked===true}}
 const mine=()=>norm(state);
 // Combine two copies: the newer version of each item wins, deletions win over older versions, the newer settings win.
 function merge(a,b){const del={...a.del};for(const k in b.del)del[k]=Math.max(del[k]||0,b.del[k]);

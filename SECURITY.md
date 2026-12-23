@@ -20,6 +20,11 @@ Only the latest version is supported.
   password offline, so a weak password weakens the encryption.
 - The sync server sees the email address, when each device syncs, and roughly
   how large the records are.
+- With the daily reminder on, the server also stores the reminder time, time
+  zone and push addresses, and copies the account email so it can send the
+  email. Reminder emails pass through Resend. Notifications pass through the
+  browser's push service, encrypted so only the device can read them. Neither
+  contains any records.
 - The publishable Supabase key in `index.html` is public by design. Access to
   the records depends on the row-level security in `supabase.sql`.
 - Browser storage is shared by every page on the same origin. On GitHub Pages,

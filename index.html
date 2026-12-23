@@ -367,6 +367,10 @@ dialog h2{font-size:20px;line-height:26px;font-weight:600;letter-spacing:-.01em}
         <div class="notice" id="notice" hidden></div>
       </div>
       <div class="col">
+        <section id="reviewBox" aria-labelledby="reviewH" hidden>
+          <div class="sh"><h2 id="reviewH">To review</h2><span class="sum" id="reviewN"></span></div>
+          <div class="card list" id="review"></div>
+        </section>
         <section aria-labelledby="recH">
           <div class="sh"><h2 id="recH">Recent</h2><button class="btn ghost" data-tab="activity">See all</button></div>
           <div class="card list" id="recent"></div>
@@ -446,6 +450,7 @@ dialog h2{font-size:20px;line-height:26px;font-weight:600;letter-spacing:-.01em}
       <label class="chk"><input type="checkbox" id="remMail"><span>Email me<small id="remMailTo"></small></span></label>
       <label class="chk"><input type="checkbox" id="remPush"><span>Notify this device<small id="remPushNote"></small></span></label>
       <div class="btns" style="margin-top:8px"><button class="btn pri" id="remSave">Save reminder</button><button class="btn" id="remOff">Turn off</button></div></div></section>
+    <section class="card pad" id="smsCard" hidden><h3>Bank SMS</h3><p id="smsTxt" aria-live="polite"></p><div class="btns"><button class="btn" id="smsBtn"></button><button class="btn" id="smsFix" hidden>Open app settings</button></div></section>
     <section class="card pad"><h3>Your plan</h3><p id="planTxt"></p><div class="btns"><button class="btn" id="planEdit">Income and savings</button><button class="btn" id="catEdit">Categories</button></div>
       <div><label for="cur">Currency</label><select id="cur"></select></div></section>
     <section class="card pad"><h3>Appearance</h3><div class="seg" id="themeSeg" role="group" aria-label="Theme"><button type="button" data-th="">Automatic</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div></section>
@@ -475,7 +480,7 @@ dialog h2{font-size:20px;line-height:26px;font-weight:600;letter-spacing:-.01em}
 <dialog id="txDlg" aria-labelledby="txTitle"><form id="txForm" novalidate>
   <h2 id="txTitle">New entry</h2>
   <div class="seg" role="group" aria-label="Entry type"><button type="button" id="tE" aria-pressed="true">Expense</button><button type="button" id="tI" aria-pressed="false">Income</button></div>
-  <div><label for="fAmt">Amount</label><div class="amtbox"><span id="curSym" aria-hidden="true"></span><input id="fAmt" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0" required></div></div>
+  <div><label for="fAmt">Amount</label><div class="amtbox"><span id="curSym" aria-hidden="true"></span><input id="fAmt" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0" required></div><p class="hint" id="sugHint" hidden></p></div>
   <div id="repBox" hidden><label id="repL">Add again</label><div class="chips" id="reps" role="group" aria-labelledby="repL"></div></div>
   <div><label id="fCatL">Category</label><select id="fCat" hidden></select><div class="chips wrap" id="chips" role="group" aria-labelledby="fCatL"></div><p class="ovr" id="catErr" role="alert" hidden>Pick a category</p></div>
   <div id="fBillBox" hidden><label for="fBill">Is this a regular bill?</label><select id="fBill"></select></div>
@@ -584,6 +589,7 @@ dialog h2{font-size:20px;line-height:26px;font-weight:600;letter-spacing:-.01em}
 <script>
 {
 const $=s=>document.querySelector(s);
+const N=window.MoneyNative||null; // phone features, present only inside the Android app
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const today=new Date();
@@ -725,7 +731,7 @@ const svg=(k,c)=>`<svg class="ic${c?' '+c:''}" viewBox="0 0 24 24" aria-hidden="
 function render(){
   $('#mswitch').classList.toggle('long',state.start>1);$('#month').textContent=mLabel(view);$('#goNow').hidden=view===curYM;
   const st=stats(view);
-  renderHero(st);renderRecent(st);renderList(st);renderPlanTab();renderInsights(st);renderSettings();renderNotice();
+  renderHero(st);renderRecent(st);renderList(st);renderPlanTab();renderInsights(st);renderSettings();renderNotice();renderReview();
 }
 
 const vsTarget=(saved,target)=>{const gap=Math.round(saved-target),t=fmt(Math.round(target));return!target?'No savings target was set':gap>=0?`You reached your ${t} target`:`${fmt(-gap)} short of your ${t} target`};
@@ -890,12 +896,12 @@ const chartRO=new ResizeObserver(()=>draw());chartRO.observe($('#fig'));
 /* ---------- settings ---------- */
 const TH='money-manager-theme',darkMQ=matchMedia('(prefers-color-scheme: dark)');
 function setTheme(t){try{t?localStorage.setItem(TH,t):localStorage.removeItem(TH)}catch(e){}if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;paintTheme()}
-function paintTheme(){const t=document.documentElement.dataset.theme||'',dark=t?t==='dark':darkMQ.matches;for(const b of $('#themeSeg').children)b.setAttribute('aria-pressed',b.dataset.th===t);for(const m of document.querySelectorAll('meta[name=theme-color]'))m.setAttribute('content',dark?'#11100F':'#FAF9F7')}
+function paintTheme(){const t=document.documentElement.dataset.theme||'',dark=t?t==='dark':darkMQ.matches;for(const b of $('#themeSeg').children)b.setAttribute('aria-pressed',b.dataset.th===t);for(const m of document.querySelectorAll('meta[name=theme-color]'))m.setAttribute('content',dark?'#11100F':'#FAF9F7');if(N&&N.theme)N.theme(dark)}
 function renderSettings(){const p=planFor(curYM);
   $('#planTxt').textContent=(p?`${fmt(p.inc)} a month, saving ${p.pct?p.save+'%':fmt(p.save)}.`:'No income or savings target set yet.')+` Your month starts on ${state.start===1?'the 1st':'day '+state.start}.`;
   $('#cur').value=state.cur;
   const sb=$('#sampleBtn');sb.hidden=!state.sample&&(!isNew()||!!sess);sb.textContent=state.sample?'Remove sample data':'Try with sample data';
-  paintTheme();showLastBk();showInstall();showAcct()}
+  paintTheme();showLastBk();showInstall();showAcct();renderSms()}
 // Sample data is opt-in: a new ledger starts empty.
 function loadSample(){if(sess)return;Object.assign(state,{txns:sample(),sample:true,start:1,plans:[{from:som(-5)+'-01',inc:85000,save:15000,pct:false}],bills:clean(SBILLS),goals:clean(SGOALS),cats:DEF.map(c=>({k:c.k,b:c.k==='Rent'||c.k==='Bills'?0:c.b})),incs:INC.slice()});
   curYM=view=ymOf(todayStr);commit();go('today',true);toast('Sample data added. Remove it any time in Settings.')}
@@ -929,7 +935,9 @@ const stamp=()=>todayStr;
 function showLastBk(){const el=$('#lastBk');if(state.sample){el.textContent='';return}
   if(!lastBackup){el.textContent=state.txns.length?'No backup saved yet.':'';return}
   const days=Math.round((new Date(todayStr)-new Date(lastBackup))/864e5);el.textContent='Last backup: '+(days<=0?'today':days===1?'yesterday':days+' days ago')+'.'}
-async function saveFile(body,name,type){const blob=new Blob([body],{type});
+// Inside the Android app the file picker answers later, in moneyApp.saved.
+let nativeSave='';
+async function saveFile(body,name,type){if(N){nativeSave=name;N.save(name,body);return false}const blob=new Blob([body],{type});
   try{const f=new File([blob],name,{type});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return true}}catch(e){if(e&&e.name==='AbortError')return false}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true}
 $('#backup').onclick=async()=>{
@@ -958,7 +966,7 @@ function doImport(text){let got;try{got=readImport(text)}catch(e){toast('Import 
   curYM=view=ymOf(todayStr);
   warnMsg='';commit();fillFilt();$('#pasteTxt').value='';$('#pasteBox').open=false;
   toast(added?`Imported ${added} entr${added===1?'y':'ies'}`+(got.txns.length>added?`, skipped ${got.txns.length-added} already here`:''):'Everything in that file is already here')}
-$('#importBtn').onclick=()=>$('#importFile').click();
+$('#importBtn').onclick=()=>N?N.pick():$('#importFile').click();
 $('#importFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>5e6){toast('That file is too large to be a Money backup.');return}
   const r=new FileReader();r.onload=()=>{doImport(r.result);e.target.value=''};r.readAsText(f)});
 $('#pasteGo').onclick=()=>doImport($('#pasteTxt').value);
@@ -966,17 +974,17 @@ $('#pasteGo').onclick=()=>doImport($('#pasteTxt').value);
 /* ---------- install and offline ---------- */
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const canInstall=()=>!standalone()&&location.protocol!=='file:'&&(!!deferred||isIOS);
+const canInstall=()=>!N&&!standalone()&&location.protocol!=='file:'&&(!!deferred||isIOS);
 const installable=()=>{let no;try{no=localStorage.getItem('money-manager-noinstall')}catch(e){}return!no&&canInstall()};
 function showInstall(){const ok=canInstall();$('#installCard').hidden=!ok;if(!ok)return;
   $('#installTxt').textContent=deferred?'Install it to open it from your home screen and use it offline.':'In Safari, tap the Share button, then Add to Home Screen. Open it once from there while online.';$('#installBtn').hidden=!deferred}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;showInstall();renderNotice()});
 window.addEventListener('appinstalled',()=>{deferred=null;showInstall();renderNotice();toast('Installed. It now works offline.')});
 $('#installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;showInstall();renderNotice()};
-if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker&&navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!N&&('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker&&navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* ---------- entry dialog ---------- */
-let editId=null,ttype='e';
+let editId=null,ttype='e',sug=null;
 const setType=t=>{ttype=t;$('#tE').setAttribute('aria-pressed',t==='e');$('#tI').setAttribute('aria-pressed',t==='i')};
 function fillCats(sel){const list=ttype==='e'?state.cats.map(c=>c.k):state.incs.slice();if(sel&&!list.includes(sel))list.push(sel);if(!list.length)list.push('Other');$('#fCat').innerHTML=list.map(k=>`<option${k===sel?' selected':''}>${esc(k)}</option>`).join('');if(!sel)$('#fCat').selectedIndex=-1;drawChips();fillBill()}
 // Offer to tie an expense to a regular bill, so the bill isn't counted twice.
@@ -990,7 +998,7 @@ $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if
 function openBillPay(b,due){openTx(null);pay={b:b.id,bd:due};$('#repBox').hidden=true;setType('e');$('#fAmt').value=b.a;$('#fDate').value=todayStr;$('#fNote').value=b.n;fillCats(b.c);$('#txTitle').textContent='Pay bill';$('#fDel').hidden=false;$('#fDel').textContent='Skip this time'}
 function openGoalSpend(g){openTx(null);fromGoal=g.id;$('#repBox').hidden=true;$('#fDate').value=todayStr;$('#fNote').value=g.n;$('#txTitle').textContent='Spend from goal';$('#txForm .seg').hidden=true;fillBill()}
 const curSym=()=>{try{return new Intl.NumberFormat(CURS[state.cur]||'en-US',{style:'currency',currency:state.cur}).formatToParts(0).find(x=>x.type==='currency').value}catch(e){return state.cur}};
-function openTx(t){$('#curSym').textContent=curSym();editId=t?t.id:null;fromGoal=t&&t.g||'';$('#txForm .seg').hidden=!!fromGoal;pay=t&&t.b&&isDay(t.bd)?{b:t.b,bd:t.bd}:null;billTouched=false;$('#fDel').textContent='Delete';setType(t?t.t:'e');$('#fAmt').value=t?t.a:'';$('#fDate').value=t?t.d:(view===curYM?todayStr:dayAt(view,1));fillCats(t?t.c:null);$('#fNote').value=t?t.n||'':'';$('#fDel').hidden=!t;$('#txTitle').textContent=t?'Edit entry':'New entry';drawReps();$('#txDlg').showModal();if(!phone.matches)setTimeout(()=>$('#fAmt').focus(),30);else if(!t)$('#fAmt').focus()/* same tap, so iPhone opens the keypad */}
+function openTx(t){sug=null;$('#sugHint').hidden=true;$('#curSym').textContent=curSym();editId=t?t.id:null;fromGoal=t&&t.g||'';$('#txForm .seg').hidden=!!fromGoal;pay=t&&t.b&&isDay(t.bd)?{b:t.b,bd:t.bd}:null;billTouched=false;$('#fDel').textContent='Delete';setType(t?t.t:'e');$('#fAmt').value=t?t.a:'';$('#fDate').value=t?t.d:(view===curYM?todayStr:dayAt(view,1));fillCats(t?t.c:null);$('#fNote').value=t?t.n||'':'';$('#fDel').hidden=!t;$('#txTitle').textContent=t?'Edit entry':'New entry';drawReps();$('#txDlg').showModal();if(!phone.matches)setTimeout(()=>$('#fAmt').focus(),30);else if(!t)$('#fAmt').focus()/* same tap, so iPhone opens the keypad */}
 $('#tE').onclick=()=>{setType('e');fillCats();drawReps()};$('#tI').onclick=()=>{setType('i');fillCats();drawReps()};
 // "Add again": the latest distinct entries of this type, one tap to fill the form.
 function drawReps(){const box=$('#repBox');if(editId||pay||fromGoal){box.hidden=true;return}
@@ -1013,11 +1021,45 @@ $('#txForm').addEventListener('submit',e=>{e.preventDefault();
   const was=editId;
   if(editId){const i=state.txns.findIndex(x=>x.id===editId);if(i>=0)state.txns[i]=rec;else state.txns.push(rec)}else state.txns.push(rec);
   $('#txDlg').close();view=ymOf(d);commit();toast(was?'Entry updated':'Entry added');
+  if(sug&&N&&!was){N.resolve(sug.id);sug=null;renderReview()}
 });
 $('#fDel').onclick=()=>{
   if(!editId&&pay){const b=state.bills.find(b=>b.id===pay.b),d=pay.bd;b.sk.push(d);$('#txDlg').close();commit();toast(b.n+' skipped this time',()=>{b.sk=b.sk.filter(x=>x!==d);commit()});return}
   const i=state.txns.findIndex(x=>x.id===editId);if(i<0)return;const [gone]=state.txns.splice(i,1);$('#txDlg').close();commit();
   toast('Entry deleted',()=>{state.txns.push(gone);commit()})};
+
+/* ---------- bank SMS suggestions (Android app only) ---------- */
+const hiddenSug=new Set();
+const rupees=v=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:v%1?2:0}).format(v);
+const pending=()=>{if(!N)return[];try{return JSON.parse(N.pending()).filter(s=>!hiddenSug.has(s.id)).reverse()}catch(e){return[]}};
+function openSug(s){openTx(null);sug=s;setType(s.t==='i'?'i':'e');fillCats(null);$('#fAmt').value=s.a;$('#fDate').value=isDay(s.d)?s.d:todayStr;$('#fNote').value=s.n||'';$('#repBox').hidden=true;fillBill();sugHint();if(phone.matches)document.activeElement.blur()}
+function sugHint(){const el=$('#sugHint'),m=[];if(sug){m.push('From a bank SMS. Pick a category, then save.');
+    if(state.cur!=='INR')m.push('This amount is in rupees.');
+    if(!state.sample&&state.txns.some(x=>x.d===sug.d&&x.t===sug.t&&Math.abs(x.a-sug.a)<.005))m.push(`You already have a ${rupees(sug.a)} entry on this day. Check it isn’t the same one.`)}
+  el.textContent=m.join(' ');el.hidden=!m.length}
+function renderReview(){const list=pending();$('#reviewBox').hidden=!list.length;if(!list.length)return;
+  $('#reviewN').textContent=list.length>1?list.length+' from bank SMS':'From bank SMS';
+  $('#review').innerHTML=list.map(s=>{const inc=s.t==='i';return`<div class="bl"><button type="button" class="tx" data-sug="${+s.id}"><span class="av" style="--c:${inc?'var(--pos)':'var(--accent)'}" aria-hidden="true">${inc?'+':'−'}</span><span class="t"><b>${esc(s.n||(inc?'Money received':'Money spent'))}</b><small>${esc((inc?'Credited':'Debited')+' · '+(isDay(s.d)?dayName(s.d):''))}</small></span><span class="amt${inc?' in':''}">${esc(rupees(s.a))}</span></button><button type="button" class="btn icon" data-x="${+s.id}" aria-label="Dismiss this suggestion">${svg('close')}</button></div>`}).join('')}
+$('#review').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.sug){const s=pending().find(s=>s.id===+b.dataset.sug);if(s)openSug(s);return}
+  const id=+b.dataset.x;hiddenSug.add(id);renderReview();const t=setTimeout(()=>{N.resolve(id);hiddenSug.delete(id)},7000);
+  toast('Suggestion dismissed',()=>{clearTimeout(t);hiddenSug.delete(id);renderReview()})});
+function renderSms(denied){$('#smsCard').hidden=!N;if(!N)return;let s;try{s=JSON.parse(N.smsState())}catch(e){return}
+  $('#smsBtn').textContent=s.on?'Turn off':'Suggest entries from bank SMS';$('#smsBtn').className=s.on?'btn':'btn pri';
+  $('#smsTxt').textContent=s.on?(s.alerts?'On. New SBI, Union Bank and HSBC transactions appear on Today for you to review.':'On, but notifications are blocked, so new transactions only appear on Today.')
+    :denied?'Android didn’t allow SMS access. You can allow it under Permissions in the app’s settings.'
+    :'When SBI, Union Bank or HSBC texts you about a transaction, get a reminder with the amount filled in. The app checks each new SMS on this phone, keeps only the amount, date and payee, and ignores OTPs. Messages are never uploaded.';
+  $('#smsFix').hidden=!(denied||s.on&&!s.alerts)}
+$('#smsBtn').onclick=()=>{try{N.setSms(!JSON.parse(N.smsState()).on)}catch(e){}};
+$('#smsFix').onclick=()=>N.openSettings();
+if(N){$('#remPush').closest('label').hidden=true;window.moneyApp={
+  refresh(){if(new Date().toDateString()!==today.toDateString()&&!document.querySelector('dialog[open]')){location.reload();return}
+    renderReview();renderSms();const id=N.takeOpenId(),s=id&&pending().find(s=>s.id===id);if(s){document.querySelectorAll('dialog[open]').forEach(d=>d.close());go('today');openSug(s)}},
+  smsAnswer(ok){renderSms(!ok);if(ok)toast('Suggestions are on')},
+  saved(ok){if(!ok){toast('That file wasn’t saved. Try again.');return}if(/^money-backup/.test(nativeSave)){lastBackup=todayStr;saveLocal();showLastBk()}toast('Saved '+nativeSave)},
+  imported(text){if(text===null)toast('Import failed: that file couldn’t be read.');else doImport(text)},
+  back(){const d=document.querySelector('dialog[open]');if(d){d.close();return true}const tab=document.body.dataset.tab;
+    if(tab==='settings'){go(lastTab,true);return true}if(tab!=='today'){go('today');return true}return false}}}
 
 /* ---------- budgets dialog ---------- */
 let draft=[];
@@ -1150,7 +1192,7 @@ async function leave(){clearTimeout(syncT);mySub().then(x=>x&&x.unsubscribe()).c
    The server keeps only a time, a time zone and where to send the reminder. It sends an email
    to the account's own address and a notification to each device that asked for one. */
 const VAPID='BAdWm6y68ORWCIB3G2K9KFEMxgEqhE4HW9eNkSOsuk6tB3idfAwIgaMhT4lHhLTRz7gO8SoeUr8f7vgnNgdw634';// Public half of the push key; the private half is a server secret.
-const canPush=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const canPush=()=>!N&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 let remRow=null,remState='',remMsg='',remFill=false;
 async function mySub(){if(!canPush())return null;const r=await navigator.serviceWorker.getRegistration().catch(()=>null);return r?r.pushManager.getSubscription().catch(()=>null):null}
 const hm=m=>pad(Math.floor(m/60))+':'+pad(m%60),hm12=m=>new Date(2000,0,1,Math.floor(m/60),m%60).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
@@ -1159,7 +1201,7 @@ async function loadRem(){if(!sess||remState==='loading')return;remState='loading
   catch(e){remState='err';remMsg=e.status===404?'Reminders aren’t set up on the server yet.':e.message}
   showRem()}
 async function showRem(){const c=$('#remCard');c.hidden=!on();if(!on())return;const f=$('#remForm'),t=$('#remTxt');
-  if(!sess){f.hidden=true;t.textContent='Sign in above to get a reminder each evening, by email or as a notification on your phone.';return}
+  if(!sess){f.hidden=true;t.textContent=N?'Sign in above to get a reminder by email each evening.':'Sign in above to get a reminder each evening, by email or as a notification on your phone.';return}
   f.hidden=remState!=='ok';t.classList.toggle('neg',remState==='err');
   if(remState!=='ok'){t.textContent=remState==='err'?remMsg:'Loading…';return}
   const sub=await mySub(),here=!!sub&&!!remRow&&remRow.push.some(p=>p.endpoint===sub.endpoint);
@@ -1167,7 +1209,7 @@ async function showRem(){const c=$('#remCard');c.hidden=!on();if(!on())return;co
   $('#remMailTo').textContent=sess.email;$('#remPush').disabled=!canPush();
   $('#remPushNote').textContent=!canPush()?(/iPhone|iPad/.test(navigator.userAgent)?'Add the app to your Home Screen first, then open it from there.':'This browser can’t show notifications.'):remRow&&remRow.push.length>(here?1:0)?`Also on ${remRow.push.length-(here?1:0)} other device${remRow.push.length-(here?1:0)>1?'s':''}.`:'';
   $('#remOff').hidden=!remRow;
-  t.textContent=remMsg||(remRow?`On, every day at ${hm12(remRow.at_min)} (${remRow.tz}). `+[remRow.email&&'By email',remRow.push.length&&`as a notification on ${remRow.push.length} device${remRow.push.length>1?'s':''}`].filter(Boolean).join(' and ').replace(/^a/,'A')+'.':'Off. Pick a time and how you’d like to be reminded to add the day’s entries.')}
+  t.textContent=remMsg||(remRow?`On, every day at ${hm12(remRow.at_min)} (${remRow.tz}). `+[remRow.email&&'By email',remRow.push.length&&`as a notification on ${remRow.push.length} device${remRow.push.length>1?'s':''}`].filter(Boolean).join(' and ').replace(/^a/,'A')+'.':(N?'Off. Pick a time to get an email reminding you to add the day’s entries.':'Off. Pick a time and how you’d like to be reminded to add the day’s entries.'))}
 $('#remSave').onclick=async()=>{const b=$('#remSave');if(b.disabled)return;
   const [h,m]=($('#remAt').value||'21:00').split(':').map(Number),at=Math.min(1439,Math.max(0,h*60+m||0)),mail=$('#remMail').checked,want=$('#remPush').checked&&canPush();
   if(!mail&&!want){remMsg='Choose email, a notification, or both.';showRem();return}
@@ -1341,7 +1383,7 @@ document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.tar
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&new Date().toDateString()!==today.toDateString()&&!document.querySelector('dialog[open]'))location.reload()});
 
 loadLocal();known=snap();fillFilt();
-go('today');render();sync();
+go('today');render();sync();if(N)moneyApp.refresh();
 // First visit with nothing saved: offer setup once. Sample data is there to try, but never forced.
 try{if(isNew()&&!localStorage.getItem(SEEN)){localStorage.setItem(SEEN,'1');openSetup([0,1,2,3])}}catch(e){}
 }

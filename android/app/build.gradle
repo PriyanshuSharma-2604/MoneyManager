@@ -1,0 +1,50 @@
+plugins { id 'com.android.application' }
+
+// The app's screens are the same files the website uses, copied in at build time.
+def webAssets = layout.buildDirectory.dir('web-assets')
+def copyWeb = tasks.register('copyWeb', Sync) {
+    from(rootProject.file('..')) {
+        include 'index.html', 'fonts/**', 'icon-192.png', 'apple-touch-icon.png', 'manifest.webmanifest'
+    }
+    into webAssets
+}
+
+// The signing key lives outside the repository. Without it, use a debug build.
+def keyFile = new File(System.getProperty('user.home'), '.money-manager-signing/keystore.properties')
+def keyProps = new Properties()
+if (keyFile.exists()) keyFile.withInputStream { keyProps.load(it) }
+
+android {
+    namespace 'app.moneymanager.offline'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'app.moneymanager.offline'
+        minSdk 26
+        targetSdk 35
+        versionCode 2
+        versionName '1.1'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main.assets.srcDir webAssets
+    signingConfigs {
+        if (keyFile.exists()) release {
+            storeFile new File(keyFile.parentFile, keyProps['storeFile'])
+            storePassword keyProps['password']
+            keyAlias keyProps['alias']
+            keyPassword keyProps['password']
+        }
+    }
+    buildTypes {
+        release { signingConfig signingConfigs.findByName('release') }
+        debug { applicationIdSuffix '.debug' }
+    }
+    // Don't embed the encrypted dependency list that only Google can read.
+    dependenciesInfo { includeInApk false; includeInBundle false }
+}
+tasks.named('preBuild') { dependsOn copyWeb }
+
+// The app itself has no libraries. JUnit is only used to run the tests.
+dependencies { testImplementation 'junit:junit:4.13.2' }

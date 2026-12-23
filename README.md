@@ -87,6 +87,27 @@ this device**, or both. Turn on notifications on each phone or computer that
 should get them. On iPhone, notifications work only after you add the app to
 the Home Screen. Tapping the reminder opens a new entry.
 
+## Android app with bank SMS suggestions (optional)
+
+The `android` folder wraps the same app for Android phones and adds one thing a
+web page can't do: when SBI, Union Bank or HSBC texts you about a transaction,
+it notifies you with the amount, date and payee filled in. Pick a category and
+save, or dismiss it. Suggestions waiting for you appear under **To review** on
+Today. Turn it on in **Settings > Bank SMS**.
+
+- The app checks each new SMS on the phone and ignores OTPs and anything that
+  isn't a completed transaction. Messages are never uploaded.
+- Sync works as on the web, so signing in brings across your existing entries.
+  Reminders come by email only; the app can't receive push notifications.
+- It isn't on the Play Store. Install it from the APK file, which Android will
+  ask you to allow.
+
+To build it you need JDK 17 and Android SDK platform 35. In `android`, run
+`./gradlew testDebugUnitTest assembleRelease`. The build copies in the current
+`index.html`, so rebuild after changing it. Release builds are signed with a key
+kept in `~/.money-manager-signing`, outside the repository; without it, use
+`assembleDebug`. Updates to an installed copy need the same key.
+
 ## Keep your data safe
 
 - Without sync, each device has its own copy of its entries.

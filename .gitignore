@@ -2,6 +2,8 @@
 *.csv
 *.json
 *backup*
+# ...except Android's rules that turn its backups off
+!android/app/src/main/res/xml/no_backup.xml
 
 # Secrets
 .env*
@@ -13,3 +15,14 @@
 .vscode/
 .idea/
 .claude/
+
+# Android build output and signing keys
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties

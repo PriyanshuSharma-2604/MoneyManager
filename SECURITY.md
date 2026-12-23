@@ -32,3 +32,9 @@ Only the latest version is supported.
   storage, so host this app only alongside sites you trust.
 - Whoever controls the hosting account controls the code that installed copies
   receive as updates.
+- In the Android app, bank SMS are read only on the phone. The app keeps the
+  amount, date and payee of each suggestion until it is saved or dismissed, and
+  never stores or uploads the message itself, account digits or balance. Only
+  entries the user saves are synced, encrypted as above. The app can reach the
+  internet only for sync; the page's Content-Security-Policy blocks every other
+  address. Its signing key is kept outside this repository.

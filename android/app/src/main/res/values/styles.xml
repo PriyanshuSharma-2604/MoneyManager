@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Match the page's canvas so nothing flashes while it loads. -->
+    <color name="ground">#FAF9F7</color>
+    <color name="accent">#4F46E5</color>
+    <!-- The launcher icon keeps its own background, whatever the theme. -->
+    <color name="iconBg">#1a0f1f</color>
+    <!-- A light theme tells the page prefers-color-scheme: light; values-night switches it. -->
+    <style name="Base" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/ground</item>
+        <item name="android:statusBarColor">@color/ground</item>
+        <item name="android:navigationBarColor">@color/ground</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <style name="App" parent="Base" />
+</resources>

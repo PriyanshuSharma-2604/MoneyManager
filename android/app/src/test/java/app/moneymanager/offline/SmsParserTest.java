@@ -48,7 +48,16 @@ public class SmsParserTest {
     @Test public void secretsAreIgnored() {
         no("VM-SBIUPI-S", "OTP for txn of Rs.450.00 debited from A/c X1234 is 123456. Do not share it.");
         no("HSBC", "123456 is your one-time code. INR 450.00 is paid from your A/c to SHOP on 07-Dec-26.");
-        no("UNIONB", "Never share your PIN. A/c *1234 Debited for Rs:100.00");
+        no("VK-UNIONB-S", "Your OTP is 123456. Never share OTP/PIN/CVV-Union Bank of India");
+        no("VM-SBIUPI-S", "Rs.450 debited from A/c X1234. Never share OTP 123456 with anyone.");
+    }
+
+    // The bank's own safety warning is not a code, so it must not hide a real transaction.
+    @Test public void safetyWarningsDoNotHideTransactions() {
+        ok("VK-UNIONB-S", "A/c *1234 Credited for Rs:10.00 on 07-12-2026 17:04:56 by Mob Bk ref no 600000000005 Avl Bal Rs:1000.00.Never Share OTP/PIN/CVV-Union Bank of India", true, "10", "2026-12-07", "");
+        ok("VK-UNIONB-S", "A/c *1234 Debited for Rs:250.00 on 07-12-2026 09:15:00 by Mob Bk ref no 600000000006 Avl Bal Rs:750.00.Never Share OTP/PIN/CVV-Union Bank of India", false, "250", "2026-12-07", "");
+        ok("UNIONB", "Never share your PIN. A/c *1234 Debited for Rs:100.00", false, "100", "2026-12-07", "");
+        ok("VM-SBIUPI-S", "Dear UPI user A/C X1234 debited by 450.0 on date 07Dec26 trf to TEA STALL Refno 600000000001. Do not share your OTP, PIN or password with anyone. -SBI", false, "450", "2026-12-07", "TEA STALL");
     }
 
     @Test public void moneyThatDidNotMoveIsIgnored() {

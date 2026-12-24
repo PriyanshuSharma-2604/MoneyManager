@@ -96,11 +96,39 @@ save, or dismiss it. Suggestions waiting for you appear under **To review** on
 Today. Turn it on in **Settings > Bank SMS**.
 
 - The app checks each new SMS on the phone and ignores OTPs and anything that
-  isn't a completed transaction. Messages are never uploaded.
+  isn't a completed transaction. A bank's safety line such as "Never share
+  OTP/PIN/CVV" doesn't count as an OTP. Messages are never uploaded.
+- Only messages that arrive after you turn it on are suggested.
+- If a transaction text from one of these banks is missed, its wording is
+  probably new. Add an example, with made-up account and reference numbers, to
+  `android/app/src/test/java/app/moneymanager/offline/SmsParserTest.java` and
+  adjust `SmsParser.java` until the tests pass.
 - Sync works as on the web, so signing in brings across your existing entries.
   Reminders come by email only; the app can't receive push notifications.
-- It isn't on the Play Store. Install it from the APK file, which Android will
-  ask you to allow.
+- The daily reminder and the SMS alerts are separate. The reminder comes once a
+  day at the time you choose; an SMS alert comes as each bank text arrives.
+
+### Install it
+
+It isn't on the Play Store. In India, Google Play Protect blocks installing
+apps that receive SMS from a browser, file manager or messaging app, so install
+it from a computer over USB instead:
+
+1. On the phone, open **Settings > About phone** and tap **Build number** seven
+   times. Then turn on **USB debugging** in **Developer options**.
+2. On the computer, download Google's
+   [SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools),
+   unzip it, and put the APK in that folder.
+3. Connect the phone with a data cable, unlock it, and run `adb devices` in that
+   folder (`./adb devices` on Mac or Linux). Allow USB debugging when the phone
+   asks; the phone should then be listed as `device`, not `unauthorized`.
+4. Run `adb -d install -r MoneyManager.apk` with the APK's file name. `-d` picks
+   the phone over any emulator, and `-r` updates an installed copy and keeps its
+   data.
+5. Turn **USB debugging** off again, then in the app sign in and turn on
+   **Settings > Bank SMS**.
+
+### Build it
 
 To build it you need JDK 17 and Android SDK platform 35. In `android`, run
 `./gradlew testDebugUnitTest assembleRelease`. The build copies in the current

@@ -40,6 +40,12 @@ final class SmsParser {
     private static final Pattern SECRET = p(
             "\\bOTP\\b|one[- ]?time|password|passcode|verification code|\\bCVV\\b|\\bM?PIN\\b");
 
+    /* Banks end many messages with a warning such as "Never share OTP/PIN/CVV". The warning isn't a
+       code, so it is set aside before looking for one. A warning with digits in it is kept, in case
+       a real code is hiding there. */
+    private static final Pattern WARNING = p(
+            "\\b(?:never|do not|don'?t|pls do not|please do not|pls don'?t)\\s+share\\b[^.\\d]*(?=\\.|$)");
+
     private static final Pattern NOT_DONE = p(
             "request|declin|fail|unsuccessful|insufficient|not (?:been )?processed|could not"
                     + "|will be|would be|to be debited|\\bdue\\b|mandate|standing instruction|autopay"
@@ -88,7 +94,7 @@ final class SmsParser {
     static Result parse(String sender, String body, LocalDate received) {
         if (!isBank(sender) || body == null || body.length() > 1000) return null;
         String text = body.replaceAll("\\s+", " ").trim();
-        if (SECRET.matcher(text).find() || NOT_DONE.matcher(text).find()) return null;
+        if (SECRET.matcher(WARNING.matcher(text).replaceAll(" ")).find() || NOT_DONE.matcher(text).find()) return null;
 
         Matcher debit = first(DEBIT, text), credit = first(CREDIT, text);
         if (debit == null && credit == null) return null;
